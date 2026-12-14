@@ -34,7 +34,7 @@ test("Compact authoring rejects ambiguous inputs, out-of-bounds local geometry a
 });
 
 const surfaceBoard=()=>({title:"Abstract relief study",summary:"Fictional folded surfaces, no measured content.",canvas:{width:800,height:500},art:{paper:"#141E2A",ink:"#F0E8D7"},marks:[
- {kind:"sceneGroup",id:"depth",label:"Layered plinth",box:[70,100,650,350],parts:[{id:"side",role:"object",kind:"vector",box:[5,10,90,80],points:[[0,10],[75,0],[100,25],[90,100],[0,80]],color:"#303D4F"}]},
+ {kind:"sceneGroup",id:"depth",label:"Layered plinth",box:[70,100,650,350],parts:[{id:"side",role:"object",kind:"path",box:[5,10,90,80],points:[[0,10],[75,0],[100,25],[90,100],[0,80]],fill:"#303D4F"}]},
  {kind:"material_surface",id:"fold",label:"Copper fold",box:[200,110,400,300],material:"metal",shape:"vector",points:[[0,10],[70,0],[100,40],[70,100],[0,80]],color:"#A76B4C",light:{angle:-35,roughness:.28,metalness:.8,relief:.5}},
  {kind:"text",id:"title",box:[70,25,650,60],text:"Folded light",size:35}
 ]});

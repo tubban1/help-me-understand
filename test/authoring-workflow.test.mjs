@@ -21,7 +21,7 @@ test("draft validation is actionable and never infers an appearance from data or
 });
 test("public MCP authoring kit and preflight preserve four-tool contract; no telemetry or storage",async()=>{
  let records=0;const s=createServer({record:async()=>{records++;return null}}),c=new Client({name:"authoring-test",version:"1"}),[a,b]=InMemoryTransport.createLinkedPair();try{
- await s.connect(a);await c.connect(b);const list=(await c.listTools()).tools;assert.deepEqual(list.map(t=>t.name).sort(),["create_brief","create_explorer","create_story","get_visual_guide"]);
+ await s.connect(a);await c.connect(b);const list=(await c.listTools()).tools;assert.deepEqual(list.map(t=>t.name).sort(),["create_brief","create_explorer","create_story","explain","get_visual_guide"]);
  for(const t of list.filter(t=>t.name.startsWith("create_"))){assert.ok(!t.description.includes("decision orbit"));assert.ok(!t.description.includes("defaults to director"))}
  const call=(section,extra)=>c.callTool({name:"get_visual_guide",arguments:{topic:"creative",section,...extra}});
  const k=await call("authoring-kit",{kit:{mode:"story",operators:["text","field","path"]}});assert.ok(!k.isError,JSON.stringify(k));assert.equal(k.structuredContent.example.mode,"story");assert.deepEqual(Object.keys(k.structuredContent.example.operators),["text","field","path"]);
@@ -36,7 +36,7 @@ test("Operator syntax examples and atomic validation use actual schemas, without
  const k=authoringKit({operators:["ellipse","path","sceneGroup","material_surface","count"]});for(const [kind,mark] of Object.entries(k.syntax))assert.equal(mark.kind,kind);
  const s=createServer(),c=new Client({name:"fragment-test",version:"1"}),[a,b]=InMemoryTransport.createLinkedPair();
  try{await s.connect(a);await c.connect(b);for(const mark of Object.values(k.syntax)){const r=await c.callTool({name:"get_visual_guide",arguments:{topic:"creative",section:"check-mark",fragment:{mark}}});assert.equal(r.structuredContent.example.ok,true);}
- const r=await c.callTool({name:"get_visual_guide",arguments:{topic:"creative",section:"check-mark",fragment:{mark:{kind:"text",id:"bad",box:[10,10,100,30],fontSize:23}}}});assert.equal(r.structuredContent.example.ok,false);assert.equal((await c.listTools()).tools.length,4);
+ const r=await c.callTool({name:"get_visual_guide",arguments:{topic:"creative",section:"check-mark",fragment:{mark:{kind:"text",id:"bad",box:[10,10,100,30],fontSize:23}}}});assert.equal(r.structuredContent.example.ok,false);assert.equal((await c.listTools()).tools.length,5);
  }finally{await c.close();await s.close();}
 });
 

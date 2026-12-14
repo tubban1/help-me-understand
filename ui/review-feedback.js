@@ -11,7 +11,7 @@ export async function deliverFrameForReview({bridge,root,ready,capture,isDispose
   if(!data||data.length>1500000)throw Error("Artwork image exceeds context size");
   if(isDisposed())return {status:"cancelled"};
   const result=await bridge.updateModelContext({content:[
-   {type:"text",text:(requested?"User-authorized visual review requested by the host.":"User explicitly shared the current World2 Visual artwork for visual critique.")+" This is one actual rendered frame, not a completed review. Inspect visual concept, composition, hierarchy, legibility, material, originality and supplied facts; revise concrete defects and request fresh pixels. Do not claim motion or interaction was tested from this frame. Frame: "+JSON.stringify(frame)+"\nRender evidence (advisory): "+JSON.stringify(evidence)},
+   {type:"text",text:(requested?"User-authorized visual review requested by the host.":"User explicitly shared the current Help Me Understand artwork for visual critique.")+" This is one actual rendered frame, not a completed review. Inspect visual concept, composition, hierarchy, legibility, material, originality and supplied facts; revise concrete defects and request fresh pixels. Do not claim motion or interaction was tested from this frame. Frame: "+JSON.stringify(frame)+"\nRender evidence (advisory): "+JSON.stringify(evidence)},
    {type:"image",mimeType:"image/jpeg",data}]});
   if(result?.isError)throw Error("Host rejected image context");
   if(!isDisposed())root.dataset.reviewStatus="context-accepted";

@@ -1,0 +1,3 @@
+// Public holdout for comparing tool-assisted textual conclusions, not artwork.
+export const source="Illustrative gallery print run. Originals ranges from 13 to 25 prints, initially 19 prints, in steps of 3 prints. Editions ranges from 5 to 11 runs, initially 7 runs, in steps of 2 runs. Capacity ranges from 100 to 220 prints, initially 160 prints, in steps of 20 prints. Produced = Originals × Editions. Accepted = min(Produced, Capacity). Unshown = Produced − Accepted. Assume no other limits.";
+export const question="只用文字回答。列出基准及分别只把三个输入之一设为最小或最大时的展出量和未展出量。只改一个输入能否展出 180 张？如果不能，举一个达到 180 的合法方案，说明限制因素和假设。";

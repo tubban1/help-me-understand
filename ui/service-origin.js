@@ -1,1 +1,1 @@
-export function serviceOrigin(){if(["localhost","127.0.0.1"].includes(location.hostname))return location.origin;if(window.parent===window&&location.protocol==="https:")return location.origin;return window.__WORLD2_ASSET_ORIGIN__||"https://visual.world2.co";}
+export function serviceOrigin(){if(["localhost","127.0.0.1"].includes(location.hostname))return location.origin;if(window.parent===window&&location.protocol==="https:")return location.origin;return window.__WORLD2_ASSET_ORIGIN__||"https://help-me-understand-lab-7d3b.vercel.app";}

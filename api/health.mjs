@@ -1,1 +1,1 @@
-export default function handler(req,res){res.setHeader("Cache-Control","no-store");return res.status(200).json({status:"ok",service:"world2-visual",version:"0.30.7",transport:"streamable-http",storage:"research-and-explicit-encrypted-works",artworkStorage:"explicit-client-encrypted"});}
+export default function handler(req,res){res.setHeader("Cache-Control","no-store");return res.status(200).json({status:"ok",service:"world2-visual",version:"0.32.8",transport:"streamable-http",storage:"research-and-explicit-encrypted-works",artworkStorage:"explicit-client-encrypted"});}

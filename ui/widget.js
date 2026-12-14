@@ -1,3 +1,12 @@
+import {sceneHeading} from "./scene-heading.js";
+import {readView} from "../lib/view-state.mjs";
+let incomingView;
+import {quantityBalance} from "../lib/quantity-balance.mjs";
+import {balanceView} from "./quantity-balance.js";
+import {equalGroups} from "../lib/equal-groups.mjs";
+import {groupView} from "./equal-groups.js";
+import {languageOf,uiText} from "../lib/locale.mjs";
+import {serviceOrigin} from "./service-origin.js";
 import {diagnosticsEnabled} from "./chrome.js";
 import brandLogo from "../public/brand/logo-256.webp";
 import {validatePortableWork} from "../lib/portable.mjs";
@@ -5,7 +14,7 @@ import {worksPanel} from "./works-panel.js";
 import {createScenarioStore} from "../lib/presentation.mjs";
 import rough from "roughjs";
 
-import {browserDesign,themeVariables} from "../lib/themes.mjs";
+import {browserDesign,themeVariables,authoredDesign} from "../lib/themes.mjs";
 import {scaleLinear,scaleBand,line,extent} from "d3";
 import {App} from "@modelcontextprotocol/ext-apps";
 import {validateBrief} from "../lib/brief.mjs";
@@ -18,8 +27,17 @@ import {studioDemo} from "../lib/scenes.mjs";
 import {diagram,sketchStory,lazyEngine,accessibleGraph,exactData} from "./scene.js";
 const demo=validateBrief(studioDemo);
 const appEl=document.getElementById("app");
+const supportedLanguages=["en","zh","de","fr"];
+const shellLanguage=[new URLSearchParams(location.search).get("lang"),navigator.language].map(languageOf).find(l=>supportedLanguages.includes(l))??"en";
+const pageText=(...strings)=>uiText(presentation?.document.language??shellLanguage,...strings);
+function showError(...strings){
+ const message=el("p","error",pageText(...strings));
+ message.setAttribute("role","alert");
+ appEl.replaceChildren(message);
+}
+document.documentElement.lang=shellLanguage;
 const NS="http://www.w3.org/2000/svg";
-let current=demo,composition=new URLSearchParams(location.search).get("gallery")==="engines"?null:new URLSearchParams(location.search).get("demo")==="story"?compositionDemo:prepare("brief",{director:{title:"Illustrative comparison",summary:"Example values, not measured observations.",dataset:{id:"demo",type:"series",label:"Illustrative categories",unit:"units",status:"illustrative",rows:[{id:"a",label:"A",value:18},{id:"b",label:"B",value:31},{id:"c",label:"C",value:24}]}}}).document,bridge=null,presentation=null,style="sketch",isDemo=true,playback=[],generation=0,activeView=null,feedbackCapability=null,layoutReport=null,workState={session:null};
+let current=demo,composition=new URLSearchParams(location.search).get("gallery")==="engines"?null:new URLSearchParams(location.search).get("demo")==="story"?compositionDemo:prepare("brief",{director:{title:"Illustrative comparison",summary:"Example values, not measured observations.",dataset:{id:"demo",type:"series",label:"Illustrative categories",unit:"units",status:"illustrative",rows:[{id:"a",label:"A",value:18},{id:"b",label:"B",value:31},{id:"c",label:"C",value:24}]}}}).document,bridge=null,presentation=null,style="sketch",isDemo=true,playback=[],generation=0,activeView=null,feedbackCapability=null,layoutReport=null,workLink=null,workState={session:null};
 function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
 function brandMark(){const image=el("img","brand-mark");image.src=brandLogo;image.alt="";image.width=30;image.height=30;return image}
 function svgEl(tag,attrs={},text){const e=document.createElementNS(NS,tag);for(const [k,v] of Object.entries(attrs))e.setAttribute(k,String(v));if(text!=null)e.textContent=text;return e}
@@ -75,47 +93,118 @@ function blockView(b){const sec=el("section","block block-"+b.type);add(sec,add(
  else if(b.type==="units"||b.type==="series"){sec.append(lazyEngine(b.type==="units"?"p5":"echarts",b,playback),exactData(b));}
  else {const list=el("ol","entries "+b.type);b.items.forEach((i,j)=>list.append(rowItem(i,j,b.type)));sec.append(list)}
  return sec}
-function modeNavigation(){const nav=el("nav","demo-navigation");nav.setAttribute("aria-label","Demo modes");const choices=[["Brief",()=>prepare("brief",{director:{title:"Illustrative comparison",summary:"Example values, not measured observations.",dataset:{id:"demo",type:"series",label:"Illustrative categories",unit:"units",status:"illustrative",rows:[{id:"a",label:"A",value:18},{id:"b",label:"B",value:31},{id:"c",label:"C",value:24}]}}})],["Story",()=>prepare("story",{document:compositionDemo,story:{voice:"silent"}})],["Explorer",()=>prepare("explorer",exampleExplorer)],["Mixed canvas",()=>prepare("brief",{document:mixedDemo})],["Engine gallery",()=>null]];for(const [name,make] of choices)nav.append(button(name,()=>{presentation=make();composition=presentation?.document??null;render()},"quiet"));return nav}
+function modeNavigation(){const nav=el("nav","demo-navigation");nav.setAttribute("aria-label","Demo modes");const choices=[["Brief",()=>prepare("brief",{director:{title:"Illustrative comparison",summary:"Example values, not measured observations.",dataset:{id:"demo",type:"series",label:"Illustrative categories",unit:"units",status:"illustrative",rows:[{id:"a",label:"A",value:18},{id:"b",label:"B",value:31},{id:"c",label:"C",value:24}]}}})],["Story",()=>prepare("story",{document:compositionDemo})],["Explorer",()=>prepare("explorer",exampleExplorer)],["Mixed canvas",()=>prepare("brief",{document:mixedDemo})],["Engine gallery",()=>null]];for(const [name,make] of choices)nav.append(button(name,()=>{presentation=make();composition=presentation?.document??null;render()},"quiet"));return nav}
 function render(){playback.forEach(fn=>fn());playback=[];activeView=null;generation++;appEl.replaceChildren();appEl.dataset.style=style;
- if(composition){renderComposition();return;}delete appEl.dataset.theme;for(const k of Object.keys(themeVariables(browserDesign("sketch"))))appEl.style.removeProperty(k);
- const header=el("header");add(header,add(el("div","brand"),brandMark(),el("span",null,"WORLD2 / VISUAL")),el("div","switcher"));
+ if(composition){renderComposition();return;}delete appEl.dataset.medium;delete appEl.dataset.theme;for(const k of Object.keys(themeVariables(browserDesign("sketch"))))appEl.style.removeProperty(k);
+ const header=el("header");add(header,add(el("div","brand"),brandMark(),el("span",null,"Help Me Understand")),el("div","switcher"));
  const hero=add(el("div","hero"),isDemo?el("div","eyebrow","ILLUSTRATIVE DEMO"):null,el("h1",null,current.title),el("p","summary",current.summary));if(current.audience)hero.append(el("div","audience","For "+current.audience));
  if(isDemo)header.append(modeNavigation());add(appEl,header,hero);const editorial=el("div","editorial");current.blocks.forEach(b=>editorial.append(blockView(b)));appEl.append(editorial);
  if(current.sources.length){const d=el("details","sources");d.append(el("summary",null,"Sources & evidence ("+current.sources.length+")"));for(const s of current.sources){let b=add(el("div","source"),el("strong",null,"["+s.id+"] "+s.label));if(s.excerpt)b.append(el("p",null,s.excerpt));d.append(b)}appEl.append(d)}
- appEl.append(el("footer",null,"World2 Visual · Information rendered from caller-supplied data"));}
-function setDesign(){appEl.dataset.theme="authored";delete appEl.dataset.style;for(const [k,v] of Object.entries(themeVariables(browserDesign("clean"))))appEl.style.setProperty(k,v);}
+ }
+function setDesign(){appEl.dataset.theme="authored";delete appEl.dataset.style;for(const [k,v] of Object.entries(themeVariables(composition?.art?authoredDesign(composition.art):browserDesign("clean"))))appEl.style.setProperty(k,v);}
 function renderComposition(){
- const d=composition;setDesign();const header=el("header","studio-header");const switcher=el("div","switcher");
- if(isDemo)switcher.append(modeNavigation());
- header.append(add(el("div","brand"),brandMark(),el("span",null,"WORLD2 / VISUAL")),switcher);
- const hero=el("div","hero studio-hero");if(isDemo)hero.append(el("div","eyebrow","ILLUSTRATIVE DEMO"));hero.append(el("h1",null,d.title),el("p","summary",d.summary));if(isDemo)appEl.append(header,hero);
+ const d=composition;setDesign();appEl.dataset.medium=presentation?.mode??"brief";
+ const hero=el("div","hero studio-hero");if(isDemo)hero.append(el("div","eyebrow","ILLUSTRATIVE DEMO"));hero.append(el("h1",null,d.title),el("p","summary",d.summary));
  if(presentation?.mode==="explorer"){renderExplorer(d,presentation.explorer); }else{
- if(presentation?.candidateSet){const nav=el("nav","candidate-choices");nav.setAttribute("aria-label","Creative alternatives");nav.append(el("p","muted","Compare real artworks · initial selection is structural, not an aesthetic verdict."));for(const c of presentation.candidateSet){const b=button(c.concept,()=>{const next=prepare("brief",{document:c.document});presentation.document=next.document;presentation.quality=next.quality;presentation.activeCandidate=c.id;presentation.portrait=c.portrait??undefined;composition=next.document;layoutReport=null;render();requestAnimationFrame(()=>document.querySelector('.candidate-choices [aria-pressed="true"]')?.focus());},c.id===presentation.activeCandidate?"selected":"quiet");b.setAttribute("aria-pressed",String(c.id===presentation.activeCandidate));nav.append(b)}appEl.append(nav);}
+ if(presentation?.candidateSet){const nav=el("nav","candidate-choices");nav.setAttribute("aria-label","Creative alternatives");for(const c of presentation.candidateSet){const b=button(c.concept,()=>{const next=prepare("brief",{document:c.document});presentation.document=next.document;presentation.quality=next.quality;presentation.activeCandidate=c.id;presentation.portrait=c.portrait??undefined;composition=next.document;layoutReport=null;render();requestAnimationFrame(()=>document.querySelector('.candidate-choices [aria-pressed="true"]')?.focus());},c.id===presentation.activeCandidate?"selected":"quiet");b.setAttribute("aria-pressed",String(c.id===presentation.activeCandidate));nav.append(b)}appEl.append(nav);}
  const view=createCompositionView(d,{isDemo,bridge,mode:presentation?.mode??(d.steps.length?"story":"brief"),story:presentation?.story??null,portrait:presentation?.portrait??null,onChange:doc=>{composition=doc;if(presentation)presentation.document=doc}});appEl.append(view.element);activeView=view;playback.push(view.dispose);
  }
- if(!isDemo){hero.classList.add("sr-content");appEl.append(hero);}
- if(d.sources.length){const sources=el("details","sources");sources.append(el("summary",null,d.language==="zh"?"全部来源":"All sources ("+d.sources.length+")"));for(const s of d.sources){let e=add(el("div","source"),el("strong",null,"["+s.id+"] "+s.label));if(s.excerpt)e.append(el("p",null,s.excerpt));sources.append(e)}activeView.editorExtras.append(sources)}
+ hero.classList.add("sr-content");appEl.append(hero);
+ if(d.sources.length){const sources=el("details","sources");sources.append(el("summary",null,uiText(d.language,"All sources","全部来源","Alle Quellen","Toutes les sources")+" ("+d.sources.length+")"));for(const s of d.sources){let e=add(el("div","source"),el("strong",null,"["+s.id+"] "+s.label));if(s.excerpt)e.append(el("p",null,s.excerpt));sources.append(e)}activeView.editorExtras.append(sources)}
+ function linkAtView(){
+  const inputs=[...appEl.querySelectorAll(".explorer-controls input[type=range]")];
+  return inputs.length?workLink.split("&inputs=")[0]+"&inputs="+inputs.map(el=>el.value).join(","):workLink;
+ }
+ if(workLink){
+  const label=uiText(d.language,"Open work in browser","在浏览器打开作品","Werk im Browser öffnen","Ouvrir dans le navigateur");
+  if(bridge){
+   const open=button(label,async()=>{
+    try{if((await bridge.openLink({url:linkAtView()}))?.isError)throw Error()}
+    catch{linkStatus.textContent=uiText(d.language,"Use the work link in the conversation.","可使用对话中的作品链接。","Verwenden Sie den Link in der Unterhaltung.","Utilisez le lien dans la conversation.")}
+   },"quiet");
+   const linkStatus=el("span","canvas-status");
+   linkStatus.setAttribute("role","status");
+   appEl.prepend(add(el("div","canvas-toolbar"),open,linkStatus));
+  }
+ }
  const renderGeneration=generation;const getBundle=()=>{
  const mode=presentation?.mode??(d.steps.length?"story":"brief"),layouts=activeView.getLayouts(),payload=activeView.getPayload();
- return validatePortableWork({format:"world2-work-1",mode,document:layouts.document,...(layouts.portrait?{portrait:layouts.portrait}:{}),...(mode==="story"?{story:presentation?.story??{voice:"silent"}}:{}),...(mode==="explorer"?{explorer:payload.explorer}:{})});
+ return validatePortableWork({format:"world2-work-1",mode,document:layouts.document,...(layouts.portrait?{portrait:layouts.portrait}:{}),...(mode==="story"?{story:presentation?.story??{voice:"device"}}:{}),...(mode==="explorer"?{explorer:payload.explorer}:{})});
  };
- const portable=el("details","sources"),zh=d.language==="zh",statusEl=el("p","canvas-status");portable.append(el("summary",null,zh?"可编辑作品文件":"Editable work file"),el("p",null,zh?"导出的文件包含未加密作品内容，不含云端访问密钥。仅分享给你信任的人。":"This file contains unencrypted artwork, not cloud access keys. Share only with people you trust."));
- const save=button(zh?"导出可编辑作品":"Export editable work",()=>{try{const blob=new Blob([JSON.stringify(getBundle(),null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),a=el("a");a.href=url;a.download="world2-work.json";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);statusEl.textContent=""}catch(e){statusEl.textContent=e.message}},"quiet");
- const open=el("input");open.type="file";open.accept=".json,application/json";open.setAttribute("aria-label",zh?"打开可编辑作品":"Open editable work");open.onchange=async()=>{try{const f=open.files?.[0];if(!f)return;if(f.size>400000)throw Error("File too large");const bundle=validatePortableWork(JSON.parse(await f.text()));if(renderGeneration!==generation)return;receive({structuredContent:{presentation:bundle}})}catch(e){statusEl.textContent=e.message}finally{open.value=""}};const openLabel=el("label",null,zh?"打开可编辑作品 ":"Open editable work ");openLabel.append(open);save.dataset.portableExport="true";activeView.editorExports.append(save);portable.append(openLabel,statusEl);activeView.editorExtras.append(portable);
+ const portable=el("details","sources"),statusEl=el("p","canvas-status");portable.append(el("summary",null,uiText(d.language,"Editable work file","可编辑作品文件","Bearbeitbare Werkdatei","Fichier modifiable")),el("p",null,uiText(d.language,"This file contains unencrypted artwork, not cloud access keys. Share only with people you trust.","导出的文件包含未加密作品内容，不含云端访问密钥。仅分享给你信任的人。","Die Datei enthält das unverschlüsselte Werk. Teilen Sie sie nur mit Personen, denen Sie vertrauen.","Le fichier contient le visuel non chiffré. Partagez-le uniquement avec des personnes de confiance.")));
+ const save=button(uiText(d.language,"Export editable work","导出可编辑作品","Bearbeitbare Datei exportieren","Exporter le fichier modifiable"),()=>{try{const blob=new Blob([JSON.stringify(getBundle(),null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),a=el("a");a.href=url;a.download="world2-work.json";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);statusEl.textContent=""}catch(e){statusEl.textContent=pageText("Unable to use this work file.","无法处理这个作品文件。","Die Werkdatei kann nicht verarbeitet werden.","Impossible de traiter ce fichier.")}},"quiet");
+ const open=el("input");open.type="file";open.accept=".json,application/json";open.setAttribute("aria-label",uiText(d.language,"Open editable work","打开可编辑作品","Bearbeitbare Datei öffnen","Ouvrir un fichier modifiable"));open.onchange=async()=>{try{const f=open.files?.[0];if(!f)return;if(f.size>400000)throw Error("File too large");const bundle=validatePortableWork(JSON.parse(await f.text()));if(renderGeneration!==generation)return;receive({structuredContent:{presentation:bundle}})}catch(e){statusEl.textContent=pageText("Unable to use this work file.","无法处理这个作品文件。","Die Werkdatei kann nicht verarbeitet werden.","Impossible de traiter ce fichier.")}finally{open.value=""}};const openLabel=el("label",null,uiText(d.language,"Open editable work ","打开可编辑作品 ","Bearbeitbare Datei öffnen ","Ouvrir un fichier modifiable "));openLabel.append(open);save.dataset.portableExport="true";activeView.editorExports.append(save);portable.append(openLabel,statusEl);activeView.editorExtras.append(portable);
  activeView.editorExtras.append(worksPanel({language:d.language,capability:isDemo?null:feedbackCapability,state:workState,isCurrent:()=>generation===renderGeneration,getBundle,onRestore:bundle=>{receive({structuredContent:{presentation:bundle}},true)}}));
  if(presentation?.directorReport){const report=presentation.directorReport,q=el("details","director-report");q.append(el("summary",null,"Creative director · "+(presentation.activeCandidate??report.selected)));for(const c of report.candidates)q.append(el("p",null,c.concept+" · structural score "+c.score+" (fit "+c.fit+", preference "+c.preference+", warnings "+c.warnings+")"));q.append(el("p",null,report.limits));if(diagnosticsEnabled())appEl.append(q)}
- if(!isDemo)activeView.editorExtras.append(researchPanel({doc:d,capability:feedbackCapability,report:layoutReport,getView:()=>activeView,bridge}));
- header.title="World2 Visual · v0.30.7";
+ if(isDemo)activeView.editorExtras.append(researchPanel({doc:d,capability:feedbackCapability,report:layoutReport,getView:()=>activeView,bridge}));
  }
  function renderExplorer(d,m){
+ const plan=equalGroups(m,d.title),balance=!plan&&quantityBalance(m);
+ const groups=plan?groupView(plan,d.art,d.title):balance?balanceView(balance,d):null;
  const controls=el("section","explorer-controls");const store=createScenarioStore(m),labels=new Map();let view=null,holder=el("div","explorer-view"),results=el("div","explorer-results"),frame=null;
- for(const v of m.variables){let label=el("label","explorer-input"),line=el("span","explorer-label"),value=el("strong",null,String(v.initial)),input=el("input");line.append(el("span",null,v.label),value);input.type="range";input.min=v.min;input.max=v.max;input.step=v.step;input.value=v.initial;input.setAttribute("aria-label",v.label);label.append(line,input);controls.append(label);labels.set(v.id,{value,input});input.oninput=()=>{store.set(v.id,Number(input.value))}}
- const reset=button(d.language==="zh"?"重置参数":"Reset inputs",()=>{store.reset()},"quiet");controls.append(reset);
- const unsubscribe=store.subscribe(event=>{for(const v of m.variables){const l=labels.get(v.id);l.input.value=event.values[v.id]??v.initial;l.value.textContent=(event.values[v.id]??"—")+(v.unit?" "+v.unit:"")}if(frame===null)frame=requestAnimationFrame(()=>{frame=null;refresh()})});
- function refresh(){const {values,revision}=store.snapshot(),p=project({...d,style:composition.style},m,values);results.replaceChildren();for(const f of m.formulas){const n=p.values[f.id];let r=el("div","explorer-result");r.append(el("span",null,f.label),el("strong",null,n===null?"—":Number(n.toFixed(f.decimals)).toLocaleString(d.language)+(f.unit?" "+f.unit:"")));results.append(r)}const portrait=presentation?.portrait?project({...presentation.portrait,style:composition.style},m,values).document:null;if(view?.updateScenario(p.document,portrait)){view.element.dataset.scenarioRevision=String(revision);return;}const oldExtras=view?.editorExtras,oldPortable=view?.editorExports?.querySelector("[data-portable-export]"),wasEditing=view?.editor?.open;if(view)view.dispose();view=createCompositionView(p.document,{isDemo,bridge,mode:"explorer",portrait:presentation?.portrait?project({...presentation.portrait,style:composition.style},m,values).document:null,onChange:()=>{},exportPayload:doc=>({document:doc,explorer:{...m,variables:m.variables.map(v=>({...v,initial:store.snapshot().values[v.id]}))}})});view.element.dataset.scenarioRevision=String(revision);if(oldExtras)view.editorExtras.append(...oldExtras.childNodes);if(oldPortable)view.editorExports.append(oldPortable);if(wasEditing)view.editor.open=true;holder.replaceChildren(view.element);activeView=view}
- appEl.append(controls,results,holder);if(m.assumptions.length){let assumptions=el("details","sources");assumptions.append(el("summary",null,d.language==="zh"?"假设与模型":"Assumptions & model"));m.assumptions.forEach(x=>assumptions.append(el("p",null,x)));appEl.append(assumptions)}refresh();playback.push(()=>{unsubscribe();if(frame!==null)cancelAnimationFrame(frame);view?.dispose()});
+ for(const v of m.variables){let label=el("label","explorer-input"),line=el("span","explorer-label"),value=el("strong",null,String(v.initial)+(v.unit?" "+v.unit:"")),input=el("input");line.append(el("span",null,v.label),value);input.type="range";input.min=v.min;input.max=v.max;input.step=v.step;input.value=v.initial;input.setAttribute("aria-label",v.label);label.append(line,input);controls.append(label);labels.set(v.id,{value,input});input.oninput=()=>{store.set(v.id,Number(input.value))}}
+ const reset=button(uiText(d.language,"Reset inputs","重置参数","Eingaben zurücksetzen","Réinitialiser les paramètres"),()=>{store.reset()},"quiet");controls.append(reset);
+ if(groups&&m.variables.length===1){
+  const v=m.variables[0];
+  for(const n of [v.min,v.max]){
+   if(!Number.isSafeInteger(Math.round((n-v.min)/v.step))||Math.abs((n-v.min)/v.step-Math.round((n-v.min)/v.step))>1e-7)continue;
+   const key=button(n.toLocaleString(d.language,{maximumFractionDigits:8})+" "+v.unit,()=>store.set(v.id,n),"quiet");
+   key.setAttribute("aria-label",v.label+" "+key.textContent);controls.append(key);
+  }
  }
- function receive(result,restore=false){try{if(!restore)workState={session:null};const data=result?.structuredContent??result;const p=data?.presentation;if(!p)return;presentation=prepare(p.mode,{document:p.document,story:p.story,explorer:p.explorer});if(["bounded-data-heuristic","agent-concept-heuristic","magnitude-atlas-routing","decision-orbit-routing"].includes(p.directorReport?.method)){presentation.directorReport=p.directorReport;const parsed=candidateSetSchema.safeParse(p.candidateSet);if(p.mode==="brief"&&parsed.success&&parsed.data.some(c=>c.id===p.directorReport.selected)){presentation.candidateSet=parsed.data.map(c=>({...c,document:prepare("brief",{document:c.document}).document,...(c.portrait?{portrait:prepare("brief",{document:c.portrait}).document}:{})}));presentation.activeCandidate=p.directorReport.selected;}}const selected=chooseLayout(presentation.document,p.layoutReview,appEl);composition=selected.document;presentation.document=composition;if(p.portrait){try{presentation.portrait=prepare(p.mode,{document:p.portrait,story:p.story,explorer:p.explorer}).document}catch{}}layoutReport=selected.report;const cap=result?._meta?.["world2/feedback"]?.capability;feedbackCapability=typeof cap==="string"&&/^[a-f0-9]{64}$/.test(cap)?cap:null;isDemo=false;render();if(!restore&&result?._meta?.["world2/reviewRequest"]==="host"){const view=activeView;requestAnimationFrame(()=>{if(view===activeView)view?.requestHostReview(true)})}}catch(e){appEl.replaceChildren(el("p","error","Invalid visual document: "+e.message));}}
-if(window.parent!==window){appEl.replaceChildren(el("p","loading","Preparing your visual explanation…"));bridge=new App({name:"World2 Visual",version:"0.30.7"});bridge.ontoolresult=receive;bridge.connect().catch(()=>{if(isDemo)appEl.replaceChildren(el("p","error","Unable to connect to the MCP App host."));});}else render();
+ const unsubscribe=store.subscribe(event=>{for(const v of m.variables){const l=labels.get(v.id);l.input.value=event.values[v.id]??v.initial;l.value.textContent=(event.values[v.id]??"—")+(v.unit?" "+v.unit:"")}if(frame===null)frame=requestAnimationFrame(()=>{frame=null;refresh()})});
+ if(incomingView)m.variables.forEach((v,i)=>store.set(v.id,incomingView[i]));
+ function refresh(){const {values,revision}=store.snapshot(),p=project({...d,style:composition.style},m,values);groups?.update(p.values);results.replaceChildren();for(const f of m.formulas){const n=p.values[f.id];let r=el("div","explorer-result");r.append(el("span",null,f.label),el("strong",null,n===null?"—":Number(n.toFixed(f.decimals)).toLocaleString(d.language)+(f.unit?" "+f.unit:"")));results.append(r)}const portrait=presentation?.portrait?project({...presentation.portrait,style:composition.style},m,values).document:null;if(view?.updateScenario(p.document,portrait,{model:m,values:p.values})){view.element.dataset.scenarioRevision=String(revision);return;}const oldExtras=view?.editorExtras,oldPortable=view?.editorExports?.querySelector("[data-portable-export]"),wasEditing=view?.editor?.open;if(view)view.dispose();view=createCompositionView(p.document,{isDemo,bridge,mode:"explorer",scenarioState:{model:m,values:p.values},portrait:presentation?.portrait?project({...presentation.portrait,style:composition.style},m,values).document:null,onChange:()=>{},exportPayload:doc=>({document:doc,explorer:{...m,variables:m.variables.map(v=>({...v,initial:store.snapshot().values[v.id]}))}})});view.element.dataset.scenarioRevision=String(revision);if(oldExtras)view.editorExtras.append(...oldExtras.childNodes);if(oldPortable)view.editorExports.append(oldPortable);if(wasEditing)view.editor.open=true;holder.replaceChildren(view.element);activeView=view}
+ if(groups){
+  const sheet=el("details","model-sheet");
+  const status=d.elements.find(e=>e.id==="status")?.text;
+  sheet.open=!d.explanation||!status;
+  if(!sheet.open){
+   const caption=el("div","model-context");
+   caption.append(el("span","model-status",status));
+   for(const text of m.assumptions)caption.append(el("span",null,text));
+   groups.section.append(caption);
+  }
+  sheet.append(el("summary",null,uiText(d.language,"Compare all outcomes and inspect the model","展开对照图与计算依据","Vergleich und Rechenweg","Comparaison et calcul")),holder);
+  appEl.append(groups.section,controls,results,sheet);
+ }else appEl.append(holder,controls,results);if(m.assumptions.length&&!groups?.section.querySelector(".model-context")){let assumptions=el("details","sources");assumptions.append(el("summary",null,uiText(d.language,"Assumptions & model","假设与模型","Annahmen und Modell","Hypothèses et modèle")));m.assumptions.forEach(x=>assumptions.append(el("p",null,x)));appEl.append(assumptions)}refresh();
+ if(groups)sceneHeading(groups.section,d,holder);
+ playback.push(()=>{unsubscribe();if(frame!==null)cancelAnimationFrame(frame);view?.dispose()});
+ }
+ function receive(result,restore=false){try{if(!restore)workState={session:null};const data=result?.structuredContent??result;const p=data?.presentation;if(!p){
+ if(result?.isError)showError("The work could not be created. Ask the assistant to try again.","未能生成作品，请让助手重试。","Das Werk konnte nicht erstellt werden. Bitten Sie den Assistenten, es erneut zu versuchen.","Impossible de créer le visuel. Demandez à l’assistant de réessayer.");
+ return;
+ }
+ workLink=null;
+ if(typeof data.delivery?.shareLink==="string"){
+  let url;try{url=new URL(data.delivery.shareLink)}catch{}
+  if(url?.protocol==="https:"&&url.origin===serviceOrigin()&&url.hash.startsWith("#work="))workLink=url.href;
+ }
+ document.documentElement.lang=p.document.language;
+ presentation=prepare(p.mode,{document:p.document,story:p.story,explorer:p.explorer});if(["bounded-data-heuristic","agent-concept-heuristic","magnitude-atlas-routing","decision-orbit-routing"].includes(p.directorReport?.method)){presentation.directorReport=p.directorReport;const parsed=candidateSetSchema.safeParse(p.candidateSet);if(p.mode==="brief"&&parsed.success&&parsed.data.some(c=>c.id===p.directorReport.selected)){presentation.candidateSet=parsed.data.map(c=>({...c,document:prepare("brief",{document:c.document}).document,...(c.portrait?{portrait:prepare("brief",{document:c.portrait}).document}:{})}));presentation.activeCandidate=p.directorReport.selected;}}const selected=chooseLayout(presentation.document,p.layoutReview,appEl);composition=selected.document;presentation.document=composition;if(p.portrait){try{presentation.portrait=prepare(p.mode,{document:p.portrait,story:p.story,explorer:p.explorer}).document}catch{}}layoutReport=selected.report;const cap=result?._meta?.["world2/feedback"]?.capability;feedbackCapability=typeof cap==="string"&&/^[a-f0-9]{64}$/.test(cap)?cap:null;isDemo=false;render();if(!restore&&result?._meta?.["world2/reviewRequest"]==="host"){const view=activeView;requestAnimationFrame(()=>{if(view===activeView)view?.requestHostReview(true)})}}catch(e){showError("This work could not be loaded. Ask for a new copy.","无法加载作品，请获取新的副本。","Das Werk konnte nicht geladen werden. Fordern Sie eine neue Kopie an.","Impossible de charger le visuel. Demandez une nouvelle copie.");}}
+if(window.parent!==window){appEl.replaceChildren(el("p","loading",pageText("Preparing your visual explanation…","正在准备视觉解读…","Die visuelle Erklärung wird vorbereitet…","Préparation de votre explication visuelle…")));bridge=new App({name:"Help Me Understand",version:"0.32.8"});bridge.ontoolresult=receive;bridge.connect().catch(()=>{if(isDemo)showError("Unable to connect to the conversation. Try opening the work in a browser.","无法连接到对话，请尝试在浏览器打开作品。","Keine Verbindung zur Unterhaltung. Öffnen Sie das Werk im Browser.","Impossible de se connecter à la conversation. Ouvrez le visuel dans le navigateur.");});}else if(!location.hash.startsWith("#work="))render();
+async function openSharedWork(){
+ try{
+  const [key,view]=location.hash.slice(6).split("&inputs=");
+  if(!key||key.length>24000||!/^[A-Za-z0-9_-]+$/.test(key))throw Error("Invalid work link.");
+  if(!("DecompressionStream" in window))throw Error("This browser cannot open compressed work links. Please use a current browser.");
+  const bytes=Uint8Array.from(atob(key.replace(/-/g,"+").replace(/_/g,"/")+"=".repeat((4-key.length%4)%4)),c=>c.charCodeAt(0));
+  const stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"));
+  const reader=stream.getReader(),decoder=new TextDecoder("utf-8",{fatal:true});
+  let length=0,text="";
+  try{
+   for(let chunk=await reader.read();!chunk.done;chunk=await reader.read()){
+    length+=chunk.value.length;
+    if(length>450000)throw Error("Work exceeds the size limit.");
+    text+=decoder.decode(chunk.value,{stream:true});
+   }
+   text+=decoder.decode();
+  }finally{await reader.cancel()}
+  const work=validatePortableWork(JSON.parse(text));
+  incomingView=readView(view,work.explorer?.variables??[]);
+  try{receive({structuredContent:{presentation:work}})}finally{incomingView=undefined}
+ }catch(e){showError("Unable to open shared work. Check that the link was copied in full.","无法打开作品。请确认链接完整。","Das geteilte Werk lässt sich nicht öffnen. Prüfen Sie, ob der Link vollständig ist.","Impossible d’ouvrir le visuel partagé. Vérifiez que le lien est complet.")}
+}
 if(window.openai?.toolOutput)receive(window.openai.toolOutput);
 window.addEventListener("openai:set_globals",e=>{if(e.detail?.globals?.toolOutput)receive(e.detail.globals.toolOutput)});
+if(window.parent===window&&location.hash.startsWith("#work="))openSharedWork();

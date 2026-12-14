@@ -1,0 +1,629 @@
+{
+  "mode": "brief",
+  "artboard": {
+    "title": "The Weight of Time",
+    "summary": "A dark hourglass gathers passing moments into warm, curved strata beneath a thinning fall of sand.",
+    "canvas": {
+      "width": 900,
+      "height": 1100
+    },
+    "art": {
+      "paper": "#10161B",
+      "ink": "#E8DDC8",
+      "font": "serif",
+      "texture": "grain",
+      "textureStrength": 0.045,
+      "stroke": 1.4,
+      "roughness": 0.6,
+      "bowing": 0.18,
+      "wash": 0.12,
+      "seed": 311
+    },
+    "marks": [
+      {
+        "id": "title",
+        "kind": "text",
+        "box": [
+          75,
+          62,
+          750,
+          90
+        ],
+        "text": "The Weight of Time",
+        "size": 56,
+        "color": "#E8DDC8",
+        "align": "center"
+      },
+      {
+        "id": "hourglass",
+        "kind": "sceneGroup",
+        "box": [
+          190,
+          195,
+          520,
+          740
+        ],
+        "label": "Dark glass vessel holding falling sand and layered sediment",
+        "parts": [
+          {
+            "id": "glass",
+            "role": "object",
+            "box": [
+              0,
+              0,
+              100,
+              100
+            ],
+            "kind": "vector",
+            "curve": {
+              "points": [
+                [
+                  9,
+                  4
+                ],
+                [
+                  91,
+                  4
+                ],
+                [
+                  88,
+                  15
+                ],
+                [
+                  73,
+                  30
+                ],
+                [
+                  57,
+                  44
+                ],
+                [
+                  53,
+                  50
+                ],
+                [
+                  57,
+                  56
+                ],
+                [
+                  73,
+                  70
+                ],
+                [
+                  88,
+                  85
+                ],
+                [
+                  91,
+                  96
+                ],
+                [
+                  9,
+                  96
+                ],
+                [
+                  12,
+                  85
+                ],
+                [
+                  27,
+                  70
+                ],
+                [
+                  43,
+                  56
+                ],
+                [
+                  47,
+                  50
+                ],
+                [
+                  43,
+                  44
+                ],
+                [
+                  27,
+                  30
+                ],
+                [
+                  12,
+                  15
+                ]
+              ],
+              "closed": true,
+              "tension": 0.55
+            },
+            "gradient": {
+              "colors": [
+                "#30444B",
+                "#111B23",
+                "#263C42",
+                "#6D7A71"
+              ],
+              "angle": 0
+            },
+            "stroke": "#94A19A",
+            "strokeWidth": 1.7
+          },
+          {
+            "id": "sand",
+            "role": "object",
+            "box": [
+              0,
+              7,
+              100,
+              43
+            ],
+            "kind": "vector",
+            "curve": {
+              "points": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  100,
+                  0
+                ],
+                [
+                  100,
+                  48
+                ],
+                [
+                  78,
+                  39
+                ],
+                [
+                  58,
+                  60
+                ],
+                [
+                  51,
+                  92
+                ],
+                [
+                  49,
+                  92
+                ],
+                [
+                  42,
+                  60
+                ],
+                [
+                  22,
+                  39
+                ],
+                [
+                  0,
+                  48
+                ]
+              ],
+              "closed": true,
+              "tension": 0.35
+            },
+            "gradient": {
+              "colors": [
+                "#AD713E",
+                "#F6D598",
+                "#9A5D36"
+              ],
+              "angle": 15
+            },
+            "clipTo": "glass"
+          },
+          {
+            "id": "sandfall",
+            "role": "object",
+            "box": [
+              49.55,
+              48,
+              1,
+              22
+            ],
+            "kind": "rect",
+            "gradient": {
+              "colors": [
+                "#DDA45F",
+                "#FFF2C1",
+                "#BD8246"
+              ],
+              "angle": 90
+            },
+            "clipTo": "glass"
+          },
+          {
+            "id": "ground",
+            "role": "object",
+            "box": [
+              0,
+              58,
+              100,
+              40
+            ],
+            "kind": "vector",
+            "curve": {
+              "points": [
+                [
+                  0,
+                  26
+                ],
+                [
+                  22,
+                  25
+                ],
+                [
+                  42,
+                  14
+                ],
+                [
+                  50,
+                  2
+                ],
+                [
+                  58,
+                  14
+                ],
+                [
+                  78,
+                  25
+                ],
+                [
+                  100,
+                  26
+                ],
+                [
+                  100,
+                  100
+                ],
+                [
+                  0,
+                  100
+                ]
+              ],
+              "closed": true,
+              "tension": 0.35
+            },
+            "gradient": {
+              "colors": [
+                "#9B6947",
+                "#E1AC70",
+                "#936041"
+              ],
+              "angle": 15
+            },
+            "clipTo": "glass"
+          },
+          {
+            "id": "stratum1",
+            "role": "object",
+            "box": [
+              0,
+              70,
+              100,
+              28
+            ],
+            "kind": "vector",
+            "curve": {
+              "points": [
+                [
+                  0,
+                  18
+                ],
+                [
+                  22,
+                  9
+                ],
+                [
+                  46,
+                  22
+                ],
+                [
+                  69,
+                  5
+                ],
+                [
+                  100,
+                  17
+                ],
+                [
+                  100,
+                  100
+                ],
+                [
+                  0,
+                  100
+                ]
+              ],
+              "closed": true,
+              "tension": 0.35
+            },
+            "gradient": {
+              "colors": [
+                "#6E493B",
+                "#B98257",
+                "#8E5642"
+              ],
+              "angle": 15
+            },
+            "clipTo": "glass"
+          },
+          {
+            "id": "stratum2",
+            "role": "object",
+            "box": [
+              0,
+              77,
+              100,
+              21
+            ],
+            "kind": "vector",
+            "curve": {
+              "points": [
+                [
+                  0,
+                  18
+                ],
+                [
+                  28,
+                  5
+                ],
+                [
+                  48,
+                  24
+                ],
+                [
+                  75,
+                  9
+                ],
+                [
+                  100,
+                  19
+                ],
+                [
+                  100,
+                  100
+                ],
+                [
+                  0,
+                  100
+                ]
+              ],
+              "closed": true,
+              "tension": 0.35
+            },
+            "gradient": {
+              "colors": [
+                "#E4B77C",
+                "#A57855",
+                "#E1AE70"
+              ],
+              "angle": 15
+            },
+            "clipTo": "glass"
+          },
+          {
+            "id": "stratum3",
+            "role": "object",
+            "box": [
+              0,
+              85,
+              100,
+              13
+            ],
+            "kind": "vector",
+            "curve": {
+              "points": [
+                [
+                  0,
+                  20
+                ],
+                [
+                  27,
+                  7
+                ],
+                [
+                  48,
+                  26
+                ],
+                [
+                  77,
+                  9
+                ],
+                [
+                  100,
+                  18
+                ],
+                [
+                  100,
+                  100
+                ],
+                [
+                  0,
+                  100
+                ]
+              ],
+              "closed": true,
+              "tension": 0.35
+            },
+            "gradient": {
+              "colors": [
+                "#63463E",
+                "#8E6450",
+                "#533B35"
+              ],
+              "angle": 15
+            },
+            "clipTo": "glass"
+          },
+          {
+            "id": "rimLight",
+            "role": "object",
+            "box": [
+              0,
+              0,
+              100,
+              100
+            ],
+            "kind": "vector",
+            "path": [
+              [
+                "M",
+                [
+                  13,
+                  8
+                ]
+              ],
+              [
+                "C",
+                [
+                  12,
+                  30
+                ],
+                [
+                  42,
+                  43
+                ],
+                [
+                  45,
+                  49
+                ]
+              ],
+              [
+                "C",
+                [
+                  44,
+                  57
+                ],
+                [
+                  17,
+                  79
+                ],
+                [
+                  14,
+                  90
+                ]
+              ]
+            ],
+            "color": "none",
+            "stroke": "#D9DED2",
+            "strokeWidth": 2.2,
+            "opacity": 0.68,
+            "clipTo": "glass"
+          },
+          {
+            "id": "rimShade",
+            "role": "object",
+            "box": [
+              0,
+              0,
+              100,
+              100
+            ],
+            "kind": "vector",
+            "path": [
+              [
+                "M",
+                [
+                  87,
+                  10
+                ]
+              ],
+              [
+                "C",
+                [
+                  88,
+                  28
+                ],
+                [
+                  58,
+                  42
+                ],
+                [
+                  55,
+                  49
+                ]
+              ],
+              [
+                "C",
+                [
+                  56,
+                  59
+                ],
+                [
+                  86,
+                  81
+                ],
+                [
+                  86,
+                  90
+                ]
+              ]
+            ],
+            "color": "none",
+            "stroke": "#A0C0C0",
+            "strokeWidth": 1.6,
+            "opacity": 0.45,
+            "clipTo": "glass"
+          },
+          {
+            "id": "cap",
+            "role": "object",
+            "box": [
+              7,
+              1,
+              86,
+              3.4
+            ],
+            "kind": "rect",
+            "gradient": {
+              "colors": [
+                "#293B3F",
+                "#85958F",
+                "#3D4A47",
+                "#151F25"
+              ],
+              "angle": 90
+            },
+            "radius": 8
+          },
+          {
+            "id": "foot",
+            "role": "object",
+            "box": [
+              7,
+              95.6,
+              86,
+              3.4
+            ],
+            "kind": "rect",
+            "gradient": {
+              "colors": [
+                "#344447",
+                "#7E9187",
+                "#2C3837",
+                "#141D20"
+              ],
+              "angle": 90
+            },
+            "radius": 8
+          }
+        ]
+      },
+      {
+        "id": "caption",
+        "kind": "text",
+        "box": [
+          85,
+          965,
+          730,
+          75
+        ],
+        "text": "What falls becomes the ground.",
+        "size": 30,
+        "color": "#D3C0A3",
+        "align": "center",
+        "font": "serif"
+      }
+    ]
+  }
+}

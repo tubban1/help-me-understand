@@ -1,6 +1,10 @@
 {
   "name": "world2-visual",
-  "version": "0.30.7",
-  "description": "Professional host-led visual direction, authoring, critique, refinement and responsive design for World2 Visual.",
-  "skills": "./skills/"
+  "version": "0.32.8",
+  "description": "Understand complex ideas with visual comparisons, animated explanations and interactive models.",
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Help Me Understand",
+    "shortDescription": "See relationships, follow changes and test ideas."
+  }
 }

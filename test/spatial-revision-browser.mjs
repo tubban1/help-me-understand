@@ -21,13 +21,13 @@ try{
   const draft={mode:"brief",artboard:input};
   const call=async section=>{const r=await c.callTool({name:"get_visual_guide",arguments:{topic:"creative",section,draft}});assert.ok(!r.isError,JSON.stringify(r));return r;};
   const p=(await call("preflight")).structuredContent.example;assert.ok(p.ok,JSON.stringify(p));
-  const result=await c.callTool({name:"create_brief",arguments:{artboard:input}});assert.ok(!result.isError,JSON.stringify(result));assert.equal(result._meta["world2/rendererVersion"],"0.30.7");docs.push(result.structuredContent.presentation.document);
+  const result=await c.callTool({name:"create_brief",arguments:{artboard:input}});assert.ok(!result.isError,JSON.stringify(result));assert.equal(result._meta["world2/rendererVersion"],"0.32.8");docs.push(result.structuredContent.presentation.document);
   const result2=await call("preview"),receipt=result2.structuredContent.example,data=Buffer.from(result2.content.find(c=>c.type==="image").data,"base64");assert.equal(receipt.sha256,createHash("sha256").update(data).digest("hex"));
   await writeFile(out+"/"+stage+".png",data);await writeFile(out+"/"+stage+".json",JSON.stringify({input,preflight:p,receipt},null,2));rows.push({stage,...receipt});
  }
  const [before,after]=docs,changed=before.elements.filter((x,i)=>JSON.stringify(x)!==JSON.stringify(after.elements[i])).map(x=>x.id);
  assert.deepEqual(changed.sort(),revisions.map(x=>x.id).sort());assert.deepEqual(before.elements.map(e=>[e.id,e.label,e.text,e.refs]),after.elements.map(e=>[e.id,e.label,e.text,e.refs]));
  assert.notEqual(rows[0].sha256,rows[1].sha256);assert.deepEqual(before.datasets,after.datasets);assert.deepEqual(before.sources,after.sources);
- const report={version:"0.30.7",scope:"Developer-authored static decorative revision; no independent aesthetic approval",changed,unchanged:before.elements.length-changed.length,rows};
+ const report={version:"0.32.8",scope:"Developer-authored static decorative revision; no independent aesthetic approval",changed,unchanged:before.elements.length-changed.length,rows};
  await writeFile(out+"/report.json",JSON.stringify(report,null,2));console.log(JSON.stringify(report));
 }finally{await c.close();await s.close();}

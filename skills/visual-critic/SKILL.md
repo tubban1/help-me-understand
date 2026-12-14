@@ -1,6 +1,6 @@
 ---
 name: visual-critic
-description: Critique real World2 Visual rendered pixels and meaningful motion or interactions against the user's facts and professional visual standards. Use when actual artwork images or recorded states are available.
+description: Critique real Help Me Understand rendered pixels and meaningful motion or interactions against the user's facts and professional visual standards. Use when actual artwork images or recorded states are available.
 ---
 
 # Review the actual work
@@ -12,3 +12,5 @@ Check these independently: factual accuracy and exact units; originality of the 
 For motion inspect distinct frames and actual transitions; for controls inspect initial and boundary states and their meaning. One still does not prove behavior. Missing data, fabricated relationships, clipping of required labels and broken interactions are blockers, regardless of beauty.
 
 Describe concrete revisions, with evidence from the frame. Do not score your own work as independently approved. A context-transfer receipt is not a review.
+
+For content-led visuals compare the original source and key claims to the actual rendered marks, sequence and interaction. Check omitted caveats, invented causal links, misleading numeric encodings and whether the medium adds understanding. A passing content contract only proves declared mappings, not truth or comprehension.

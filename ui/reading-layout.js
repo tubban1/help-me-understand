@@ -53,21 +53,3 @@ export function layoutStaticLabels(doc,nodes){
   if(conflicts.length&&!dx&&!dy)g.setAttribute("data-label-collision","unresolved");else g.removeAttribute("data-label-collision");
  }
 }
-// Dense static artwork remains intact on a phone. Use a bounded readable
-// canvas with native horizontal scrolling, rather than shrinking text further.
-// Authored portrait variants, timeline camera and native engines retain their
-// own layouts. No additional toolbar or artificial reflow.
-export function applyMobileReadingScale({picture,viewport,doc,enabled}){
- const small=matchMedia("(max-width: 600px)").matches;
- const sizes=enabled&&small?[...picture.querySelectorAll('[data-element] > text[font-size]')].map(t=>Number(t.getAttribute("font-size"))).filter(n=>Number.isFinite(n)&&n>0):[];
- const fit=viewport.clientWidth;
- const width=sizes.length?Math.min(doc.canvas.width*2,Math.ceil(doc.canvas.width*12/Math.min(...sizes))):0;
- const pan=fit>0&&width>fit+1;
- if(pan){
-  viewport.dataset.readingPan="true";viewport.style.setProperty("--readable-width",width+"px");viewport.tabIndex=0;
-  viewport.setAttribute("role","region");
-  viewport.setAttribute("aria-label",({zh:"画布，可横向滚动阅读",de:"Horizontal scrollbare Grafik",fr:"Visuel à défilement horizontal"})[doc.language]??"Artwork, scroll horizontally to read");
- }else{
-  delete viewport.dataset.readingPan;viewport.style.removeProperty("--readable-width");viewport.removeAttribute("tabindex");viewport.removeAttribute("role");viewport.removeAttribute("aria-label");
- }
-}

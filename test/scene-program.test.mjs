@@ -37,3 +37,20 @@ test("Named data row binding is independent of row order, preserves other rows, 
 test("Published compact examples are executable through the same preflight",()=>{
  for(const mode of ["story","explorer"]){const k=authoringKit({mode}),b={...base,marks:mode==="story"?[k.syntax.rect,k.syntax.text]:[k.syntax.count,k.syntax.text]};b[mode==="story"?"sequence":"scenario"]=k.sceneProgram[mode==="story"?"sequence":"scenario"];assert.equal(preflight({mode,artboard:b}).ok,true);}
 });
+
+test("Compact poses retain object identity and interpolate from previous authored state",()=>{
+ const b={...base,marks:[{id:"blade",kind:"path",box:[300,240,200,100],points:[[0,45],[90,0],[100,55],[10,100]],closed:true,fill:"#A76B4C"},{id:"t",kind:"text",box:[30,30,700,50],text:"Pose study",size:32}],sequence:[{title:"Initial",show:["blade","t"],pose:[{mark:"blade",rotation:-45,scale:.75}]},{title:"Opened",show:["blade","t"],pose:[{mark:"blade",rotation:45,scale:1.25}]},{title:"Return",show:["blade","t"]}]};
+ const p=prepare("story",{artboard:b}),c=compileSemantic(p.story.semantic,p.document);
+ const at=(i,time)=>semanticState(c,p.document,i,time).get("blade");
+ assert.equal(at(0,c.cues[0]).rotation,-45);assert.equal(at(0,c.cues[0]).opacity,1);assert.equal(at(0,c.cues[0]).wipe,1);assert.deepEqual(p.story.semantic.events,[]);
+ assert.equal(at(1,c.cues[1]).rotation,-45);
+ assert.ok(Math.abs(at(1,c.cues[1]+.425).rotation)<1e-8);
+ assert.ok(Math.abs(at(1,c.cues[1]+.425).scale-1)<1e-8);
+ assert.equal(at(1,c.cues[1]+1).rotation,45);
+ assert.equal(at(2,c.duration).scale,1);
+ assert.equal(at(2,c.duration).rotation,0);
+ assert.equal(preflight({mode:"story",artboard:b}).ok,true);
+ const invalid=structuredClone(b);invalid.sequence[1].pose.push({mark:"blade",rotation:15});assert.throws(()=>prepare("story",{artboard:invalid}),/Duplicate step pose/);
+ invalid.sequence[1].pose=[{mark:"t",rotation:90}];assert.throws(()=>prepare("story",{artboard:invalid}),/visible native object/);
+ invalid.sequence[1].pose=[{mark:"blade",rotation:90,scale:2}];invalid.marks[0].box=[5,5,200,100];assert.throws(()=>prepare("story",{artboard:invalid}),/swept bounds/);
+});
