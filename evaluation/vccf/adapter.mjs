@@ -18,7 +18,7 @@ export async function captureFixture({out, runId, sut, args, call, samples, rend
  const dir = resolve(out,runId);
  await mkdir(dir,{recursive:false,mode:0o700});
  const files=[], observations={samples:[],wallMs:null,dom:null,actualInteractionTrace:null,actualPlaybackTrace:null,verifiedStateValues:null,errors:[]};
- const manifest={schema:SCHEMA,runId,source:"fixture",status:"ERROR",sut:{...sut,model:null},budget:{tokens:null,cost:null,currency:null,toolCalls:0,retries:0,wallMs:null},observations,files};
+ const manifest={schema:SCHEMA,runId,source:"fixture",status:"ERROR",sut:{...sut,model:null},budget:{tokens:null,cost:null,currency:null,toolCalls:0,localRenderCalls:0,retries:0,wallMs:null},observations,files};
  const start=performance.now();
  async function put(name,data) {
    if(!safe(name))throw Error("unsafe artifact name");
@@ -40,7 +40,7 @@ export async function captureFixture({out, runId, sut, args, call, samples, rend
      const t=performance.now();
      try {
        const {id,...state}=sample;
-       manifest.budget.toolCalls++;
+       manifest.budget.localRenderCalls++;
        const r=await render({work,format:"png",...state});
        const b=Buffer.from(r.data,"base64");
        if(r.format!=="png" || b.length!==r.bytes || hash(b)!==r.sha256 || b.subarray(0,8).toString("hex")!=="89504e470d0a1a0a")throw Error("PNG integrity failure");

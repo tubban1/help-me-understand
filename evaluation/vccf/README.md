@@ -10,3 +10,7 @@ Contract: VCCF `p0/evidence-contract.json`, vccf.evidence/0.1; public developmen
 - `node evaluation/vccf/verify.mjs /absolute/run-directory`: validate bundle integrity.
 
 For model experiments, an independent orchestrator must capture full authorized model provenance, exact prompt, provider-reported token/cost, permission manifest, retries, tool traces and budget matching. This development adapter only supplies the product boundary; it cannot observe hidden host reasoning or claim model attribution. Add independent browser state/geometry oracles, sealed item custody, anonymous review and cross-pipeline baselines before M1/M2. Do not commit raw experiment artifacts or export real user data.
+
+## Actual browser observations
+
+Run `node evaluation/vccf/observe.mjs /absolute/new/output-directory` against the local built service, then `node evaluation/vccf/verify-observation.mjs /absolute/output-directory`. Captures real pixels, viewport/element geometry, timeline seek/play/pause/restart, stepped story next/back and enumerated explorer inputs (41 revenue states at each viewport). The fixture runner does not test all EVA tasks or establish formal CAP scores. A sampled state or explicit slider restoration is not evidence of reset-button behavior.
