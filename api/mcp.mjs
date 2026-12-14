@@ -14,7 +14,7 @@ export default async function handler(req,res,{renderArtifact,enableRenderWork=p
  if(!String(req.headers["content-type"]??"").includes("application/json"))return res.status(415).json({error:"Expected application/json"});
  const size=Buffer.byteLength(JSON.stringify(req.body??null));if(size>180000)return res.status(413).json({error:"Payload too large"});
  const host=req.headers.host;let widgetDomain;
- const hosts=new Set(["visual.world2.co","127.0.0.1:4182","localhost:4182",process.env.VERCEL_URL,process.env.VERCEL_BRANCH_URL,process.env.VERCEL_PROJECT_PRODUCTION_URL].filter(Boolean));
+ const hosts=new Set(["visual.world2.co","help-me-understand.world2.co","127.0.0.1:4182","localhost:4182",process.env.VERCEL_URL,process.env.VERCEL_BRANCH_URL,process.env.VERCEL_PROJECT_PRODUCTION_URL].filter(Boolean));
  if(typeof host!=="string"||!hosts.has(host))return res.status(403).json({jsonrpc:"2.0",id:null,error:{code:-32000,message:"Host not permitted"}});
  widgetDomain=new URL("https://"+host).origin;
  const options={renderArtifact,enableRenderWork,record:process.env.VERCEL_ENV==="preview"?async()=>null:recorder(req.headers["x-vercel-oidc-token"]),widgetDomain};

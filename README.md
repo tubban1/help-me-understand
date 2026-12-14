@@ -1,12 +1,12 @@
 <div align="center">
-  <img src="public/brand/logo-512.png" width="100" alt="World2 Visual logo"/>
-  <h1>World2 Visual</h1>
+  <img src="public/brand/logo-512.png" width="100" alt="Help Me Understand logo"/>
+  <h1>Help Me Understand</h1>
   <p><strong>Turn information into interactive visual experiences.</strong></p>
   <p>Visual briefs · Animated explanations · Interactive explorers · Mathematical and spatial diagrams</p>
   <p><a href="https://visual.world2.co/">Try the live studio</a> · <a href="#connect-your-agent">Connect your agent</a> · <a href="#real-output">See real output</a> · <a href="#example-prompts">Example prompts</a></p>
 </div>
 
-World2 Visual is a remote MCP App that lets your agent turn supplied knowledge and data into editable, explorable visual works. A single canvas combines hand-drawn geometry, charts, formulas, draggable graphs and rotatable 3D scenes. The agent supplies the semantic content; the service validates and renders it without a separate paid model.
+Help Me Understand (formerly World2 Visual) is a remote MCP App that lets your agent turn supplied knowledge and data into editable, explorable visual works. A single canvas combines hand-drawn geometry, charts, formulas, draggable graphs and rotatable 3D scenes. The agent supplies the semantic content; the service validates and renders it without a separate paid model.
 
 ## Interactive in 11 seconds
 
@@ -36,9 +36,13 @@ Charts, exact marks, movable concepts and a rotatable spatial diagram coexist on
 
 ## Connect your agent
 
-**Remote MCP endpoint:** `https://visual.world2.co/mcp`
+**Remote MCP endpoint:** `https://visual.world2.co/mcp` (existing installations; retained).
 
-1. In an MCP-compatible client, add a custom remote MCP server named **World2 Visual**.
+**Product domain:** `https://help-me-understand.world2.co/`.
+
+The [VCCF research framework](https://vccf.world2.co/) is maintained independently in the [world2-visual repository](https://github.com/tubban1/world2-visual). Help Me Understand is its first reference implementation candidate, not a certified implementation.
+
+1. In an MCP-compatible client, add a custom remote MCP server named **Help Me Understand**.
 2. Use the HTTPS endpoint above and Streamable HTTP transport. Public tool calls do not require an API key.
 3. Refresh the tool inventory, select World2 Visual and ask for a visual work using natural language.
 4. In hosts supporting MCP Apps, use the rendered canvas directly. Hosts without embedded UI support can consume the structured output; use the live studio for demos.
