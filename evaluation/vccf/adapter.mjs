@@ -2,6 +2,7 @@ import {createHash} from "node:crypto";
 import {mkdir, writeFile, readFile, lstat} from "node:fs/promises";
 import {join, resolve} from "node:path";
 import {performance} from "node:perf_hooks";
+import {assertObservedState} from "../../lib/delivery.mjs";
 
 export const SCHEMA = "vccf.evidence/0.1";
 const hash = data => createHash("sha256").update(data).digest("hex");
@@ -44,8 +45,9 @@ export async function captureFixture({out, runId, sut, args, call, samples, rend
        const r=await render({work,format:"png",...state});
        const b=Buffer.from(r.data,"base64");
        if(r.format!=="png" || b.length!==r.bytes || hash(b)!==r.sha256 || b.subarray(0,8).toString("hex")!=="89504e470d0a1a0a")throw Error("PNG integrity failure");
+       const observedState=assertObservedState(state,r.observedState);
        await put(id+".png",b);
-       observations.samples.push({id,requestedState:state,observedState:null,status:"RECORDED",elapsedMs:Math.round(performance.now()-t)});
+       observations.samples.push({id,requestedState:state,observedState,status:"RECORDED",elapsedMs:Math.round(performance.now()-t)});
      } catch(e) {observations.errors.push({stage:"render",id:sample.id,...safeError(e)});observations.samples.push({id:sample.id,status:"ERROR",elapsedMs:Math.round(performance.now()-t)});}
    }
    manifest.status=observations.errors.length?"ERROR":"RECORDED";
@@ -68,7 +70,8 @@ export async function verifyBundle(dir){
  }
  if(m.status==="RECORDED"){
    if(!["request.json","response.json","work.json"].every(x=>seen.has(x)))throw Error("incomplete recorded bundle");
-   if(!m.observations.samples?.length || m.observations.samples.some(s=>s.status!=="RECORDED"||!seen.has(s.id+".png")))throw Error("missing recorded frame");
+   if(!m.observations.samples?.length || m.observations.samples.some(s=>s.status!=="RECORDED"||!seen.has(s.id+".png")||!s.observedState))throw Error("missing recorded frame or observed state");
+   for(const s of m.observations.samples)assertObservedState(s.requestedState,s.observedState);
  }
  return {runId:m.runId,status:m.status,files:seen.size};
 }
