@@ -1,0 +1,43 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {DatabaseSync} from "node:sqlite";
+import {readFileSync} from "node:fs";
+import {generateKeyPairSync,sign,randomBytes,randomUUID} from "node:crypto";
+import worker from "../research/worker.mjs";
+import {eventFor} from "../lib/telemetry.mjs";
+import {newRecovery,seal,unseal} from "../ui/works.js";
+const owner="tubbans-projects-c58b36e6",issuer="https://oidc.vercel.com/"+owner;
+test("signed canonical production subject: telemetry issues capability, encrypted work lifecycle, strict migration boundary",async()=>{
+ const db=new DatabaseSync(":memory:");
+ db.exec("PRAGMA foreign_keys=ON;");
+ for(const p of ["schema.sql","capabilities.sql","works.sql","workload-jwks.sql"])db.exec(readFileSync(new URL("../research/"+p,import.meta.url),"utf8"));
+ const adapter={prepare(q){const stmt=db.prepare(q);return {bind(...args){return {async run(){return {meta:{changes:Number(stmt.run(...args).changes)}}},async first(){return stmt.get(...args)??null},async all(){return {results:stmt.all(...args)}}}}}},async batch(stmts){db.exec("BEGIN");try{const results=[];for(const s of stmts)results.push(await s.run());db.exec("COMMIT");return results}catch(e){db.exec("ROLLBACK");throw e}}};
+ const {privateKey,publicKey}=generateKeyPairSync("rsa",{modulusLength:2048}),key={...publicKey.export({format:"jwk"}),kid:"fixture",alg:"RS256"};
+ const now=Math.floor(Date.now()/1000);
+ db.prepare("INSERT INTO workload_jwks(issuer,keys_json,expires_ms) VALUES(?,?,?)").run(issuer,JSON.stringify([key]),Date.now()+600000);
+ const base={iss:issuer,aud:"https://vercel.com/"+owner,sub:"owner:"+owner+":project:help-me-understand:environment:production",owner_id:"team_QN3H1ExnSFCPFiJPh0qLyUJ0",project_id:"prj_jnO8yCdAXidbhEApyjn7DidqJI4x",environment:"production",iat:now-1,exp:now+600};
+ const jwt=claims=>{const b=Buffer.from(JSON.stringify({alg:"RS256",kid:"fixture"})).toString("base64url")+"."+Buffer.from(JSON.stringify(claims)).toString("base64url");return b+"."+sign("sha256",Buffer.from(b),privateKey).toString("base64url")};
+ const call=async(path,body,claims=base,cutover=false)=>{const r=await worker.fetch(new Request("https://fixture.invalid"+path,{method:"POST",headers:{"content-type":"application/json",authorization:"Bearer "+jwt(claims)},body:JSON.stringify(body)}),{DB:adapter,...(cutover?{HMI_CUTOVER_LEGACY_SUBJECT:"1"}:{})});return {status:r.status,body:await r.json()}};
+ try{
+  const event=eventFor("brief",{document:{}},{document:{style:"clean",language:"en"},quality:{warnings:[]}},10);
+  const legacy={...base,sub:"owner:"+owner+":project:world2-visual:environment:production"};
+  assert.equal((await call("/call",event,legacy)).status,401);
+  assert.equal((await call("/call",event,{...legacy,project_id:"wrong"},true)).status,401);
+  assert.equal((await call("/call",event,{...base,environment:"preview"})).status,401);
+  assert.equal((await call("/call",{...event,version:"0.29.4"})).status,400);
+  const minted=await call("/call",event);assert.equal(minted.status,200,JSON.stringify(minted));assert.match(minted.body.capability,/^[a-f0-9]{64}$/);
+  assert.equal((await call("/call",{...event,id:randomUUID()},legacy,true)).status,200);
+  const r=newRecovery(),work={format:"world2-work-1",mode:"brief",document:{title:"Synthetic encrypted work"}};
+  const encrypted=await seal(r,1,work);assert.ok(!JSON.stringify(encrypted).includes(work.document.title));
+  const identity={id:r.id,token:r.token};
+  assert.equal((await call("/works",{action:"create",...identity,capability:minted.body.capability,...encrypted})).status,200);
+  const opened=await call("/works",{action:"read",...identity,version:1});assert.equal(opened.status,200);assert.deepEqual(await unseal(r,1,opened.body),work);
+  assert.equal((await call("/works",{action:"list",...identity,token:randomBytes(32).toString("hex")})).status,404);
+  const v2=await seal(r,2,{...work,document:{title:"Revision two"}});
+  assert.equal((await call("/works",{action:"append",...identity,expected:1,...v2})).status,200);
+  assert.deepEqual((await call("/works",{action:"list",...identity})).body.versions.map(x=>x.version),[2,1]);
+  assert.equal((await call("/works",{action:"delete",...identity})).body.deleted,true);
+  assert.equal((await call("/works",{action:"read",...identity,version:1})).status,404);
+  assert.equal(db.prepare("SELECT COUNT(*) n FROM visual_work_versions").get().n,0);
+ }finally{db.close()}
+});
