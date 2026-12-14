@@ -1,0 +1,41 @@
+name: Integrated release verification
+on:
+  push:
+    branches: ['engineering/release-20261214']
+permissions:
+  contents: read
+jobs:
+  product:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22.23.3'
+      - run: npm ci --no-audit --no-fund
+      - name: Full unit, protocol and foundation gate
+        run: |
+          export CHROME_PATH="$(command -v google-chrome)" VIS_GATE_OUT=/tmp/hmi-release-gate
+          npm run gate
+      - name: Actual review and storage-related browser gates
+        run: |
+          export CHROME_PATH="$(command -v google-chrome)"
+          sudo mkdir -p '/Applications/Google Chrome.app/Contents/MacOS'
+          sudo ln -s "$CHROME_PATH" '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
+          for file in host-bridge-browser review-preview-browser layout-critique-browser research-browser works-browser presentation-chrome-browser; do
+            export VIS_OUT="/tmp/hmi-release-extra/$file" VIS_EVIDENCE_DIR="/tmp/hmi-release-extra/$file"
+            mkdir -p "$VIS_OUT"
+            node "test/$file.mjs" > "$VIS_OUT/test.log" 2>&1 || { cat "$VIS_OUT/test.log"; exit 1; }
+            cat "$VIS_OUT/test.log"
+          done
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: integrated-release-evidence
+          path: |
+            /tmp/hmi-release-gate
+            /tmp/hmi-release-extra
+          retention-days: 30
