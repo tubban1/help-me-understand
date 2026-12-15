@@ -16,5 +16,5 @@ test("stepped exports select exact zero-based step; reject mixed and invalid mod
  const w=portableFromPresentation(prepare("story",{document:compositionDemo,story:{voice:"silent"}}));
  assert.equal(normalizeRender({work:w,format:"png",step:2}).step,2);
  for(const r of [{step:3},{step:0,time:0},{step:-1},{step:0,format:"json"}])assert.throws(()=>normalizeRender({work:w,format:"png",...r}));
- const t=portableFromPresentation(prepare("story",timelineFixture));assert.throws(()=>normalizeRender({work:t,format:"png",step:0}));
+ const t=portableFromPresentation(prepare("story",timelineFixture));assert.equal(normalizeRender({work:t,format:"png",step:0}).step,0);
 });

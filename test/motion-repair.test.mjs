@@ -32,7 +32,7 @@ test("Limited capture retains the outcome and sorts available receipts with thei
   visits.push(req.step);
   if(visits.length===3)throw Error("budget exhausted");
   const data=Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII=","base64");
-  return {format:"png",mimeType:"image/png",bytes:data.length,data:data.toString("base64"),sha256:createHash("sha256").update(data).digest("hex")};
+  return {observedState:{step:req.step,time:null,values:{},visibleElementIds:req.work.document.steps[req.step].show,labels:{},narration:null},format:"png",mimeType:"image/png",bytes:data.length,data:data.toString("base64"),sha256:createHash("sha256").update(data).digest("hex")};
  };
  renderer.autoPreview=true;
  const {review,images}=await explanationFeedback(p,undefined,renderer);
@@ -40,11 +40,11 @@ test("Limited capture retains the outcome and sorts available receipts with thei
  assert.deepEqual(review.frames.map(r=>r.frame.step),[0,2]);assert.equal(images.length,2);
 });
 
-test("Display names agree across packages while preserving the existing technical ID",async()=>{
+test("Display names agree across packages with the canonical product ID",async()=>{
  const {readFile}=await import("node:fs/promises");
  const read=async path=>JSON.parse(await readFile(new URL(path,import.meta.url),"utf8"));
  const main=await read("../plugin.json"),compat=await read("../.codex-plugin/plugin.json");
- assert.equal(main.name,"world2-visual");
+ assert.equal(main.name,"help-me-understand");
  assert.equal(main.name,compat.name);
  assert.equal(main.extensions["com.openai"].interface.displayName,"Help Me Understand");
  assert.equal(compat.interface.displayName,"Help Me Understand");
