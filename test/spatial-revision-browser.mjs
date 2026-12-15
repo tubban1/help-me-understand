@@ -15,7 +15,7 @@ const out=process.env.VIS_OUT||"/tmp/w2v-spatial-revision-0301";await mkdir(out,
 const [a,b]=InMemoryTransport.createLinkedPair(),s=createServer({renderArtifact:r=>renderWork(r,{executablePath:process.env.CHROME_PATH||"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"})}),c=new Client({name:"spatial-revision-test",version:"1"});
 await s.connect(a);await c.connect(b);
 try{
- assert.equal((await c.listTools()).tools.length,4);
+ assert.deepEqual((await c.listTools()).tools.map(t=>t.name).sort(),["create_brief","create_explorer","create_story","explain","get_visual_guide"]);
  const rows=[],docs=[];
  for(const [stage,input] of [["before",board],["after",{...board,revisions}]]){
   const draft={mode:"brief",artboard:input};

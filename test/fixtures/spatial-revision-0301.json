@@ -76,7 +76,7 @@
         {
           "id": "side",
           "role": "object",
-          "kind": "vector",
+          "kind": "path",
           "box": [
             0,
             25,
@@ -109,12 +109,12 @@
               65
             ]
           ],
-          "color": "#1C2832"
+          "fill": "#1C2832"
         },
         {
           "id": "top",
           "role": "object",
-          "kind": "vector",
+          "kind": "path",
           "box": [
             0,
             0,
@@ -139,12 +139,12 @@
               100
             ]
           ],
-          "color": "#3D4A53"
+          "fill": "#3D4A53"
         },
         {
           "id": "front",
           "role": "object",
-          "kind": "vector",
+          "kind": "path",
           "box": [
             0,
             28,
@@ -169,7 +169,7 @@
               65
             ]
           ],
-          "color": "#303C48"
+          "fill": "#303C48"
         }
       ]
     },
