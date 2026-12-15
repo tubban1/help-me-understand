@@ -27,15 +27,15 @@ export async function keys(issuer,force=false){
  }
  throw Error("jwks_unavailable");
 }
-export async function authorize(req,{now=Math.floor(Date.now()/1000),getKeys=keys,onReject=()=>{},legacySubjectDuringCutover=false}={}){
+export async function authorize(req,{now=Math.floor(Date.now()/1000),getKeys=keys,onReject=()=>{}}={}){
  const reject=reason=>{onReject(reason);return false};
  let stage="parse";try{const a=req.headers.get("authorization")??"";if(a.length>8192||!a.startsWith("Bearer "))return reject("header");
  const t=a.slice(7).split(".");if(t.length!==3)return reject("format");const h=json(t[0]),c=json(t[1]);
  if(h.alg!=="RS256"||typeof h.kid!=="string"||h.kid.length>200)return reject("algorithm");
  if(!issuers.includes(c.iss))return reject("issuer");
  if(c.aud!=="https://vercel.com/"+owner)return reject("audience");
- const subject="owner:"+owner+":project:"+project+":environment:production",legacy="owner:"+owner+":project:world2-visual:environment:production";
- if(c.sub!==subject&&!(legacySubjectDuringCutover===true&&c.sub===legacy))return reject("subject");
+ const subject="owner:"+owner+":project:"+project+":environment:production";
+ if(c.sub!==subject)return reject("subject");
  if(c.project_id!==projectId)return reject("project_id");
  if(c.owner_id!==ownerId)return reject("owner_id");
  if(c.environment!=="production")return reject("environment");

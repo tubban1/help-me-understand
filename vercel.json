@@ -38,5 +38,11 @@
         }
       ]
     }
-  ]
+  ],
+  "functions": {
+    "api/mcp.mjs": {
+      "maxDuration": 35,
+      "includeFiles": "node_modules/{@sparticuz/chromium/bin/**,@fontsource/noto-sans-sc/**}"
+    }
+  }
 }

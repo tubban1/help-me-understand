@@ -62,7 +62,7 @@ async function post(body){
 export function researchPanel({doc,capability,report,getView,bridge}){
  const L=translations[doc.language]??translations.en,root=mk("details");root.className="quality-feedback sources";root.append(mk("summary",L.title),mk("p",L.notice));
  const measured=mk("p");root.append(measured);
- const privacy=mk("a",L.privacy);privacy.href="https://help-me-understand-lab-7d3b.vercel.app/privacy.html";privacy.target="_blank";privacy.rel="noopener noreferrer";
+ const privacy=mk("a",L.privacy);privacy.href="https://help-me-understand.world2.co/privacy.html";privacy.target="_blank";privacy.rel="noopener noreferrer";
  const status=mk("p");status.setAttribute("role","status");
  function current(){const view=getView?.(),active=view?.getDocument?.()??doc;return view?measureLayout(view.element,active):(report?.after??{clipped:0,small:0,overlap:0,issues:[]})}
  function renderReport(){let m=current(),before=report?.before??m;measured.textContent=L.measured+": "+(report?L.candidates+" "+report.candidates.length+" · "+L.choice+" "+L[report.selected]+" · ":"")+L.clipped+" "+before.clipped+" → "+m.clipped+" · "+L.overlap+" "+m.overlap+" · "+L.small+" "+m.small;return m}
