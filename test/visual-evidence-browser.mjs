@@ -21,14 +21,15 @@ try{
  if(child)await new Promise((resolve,reject)=>{const t=setTimeout(()=>reject(Error("startup")),12000);child.stdout.on("data",b=>{if(String(b).includes("4182")){clearTimeout(t);resolve()}});child.once("exit",reject)});
  for(const [name,type] of [["chromium",chromium],["firefox",firefox],["webkit",webkit]]){
  let browser;
- try{browser=await type.launch(name==="chromium"?{executablePath:process.env.CHROME_PATH||"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",headless:true,args:["--enable-unsafe-swiftshader","--use-angle=swiftshader"]}: {headless:true})}
+ try{browser=await type.launch(name==="chromium"?{executablePath:process.env.CHROME_PATH||"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",headless:true,args:["--enable-unsafe-swiftshader","--use-angle=swiftshader"]}:name==="firefox"&&process.env.VIS_FIREFOX_XVFB==="1"?{headless:false,env:{...process.env,LIBGL_ALWAYS_SOFTWARE:"1",MOZ_X11_EGL:"1"},firefoxUserPrefs:{"webgl.force-enabled":true,"webgl.disabled":false}}:{headless:true})}
  catch(e){results.push({browser:name,status:"BLOCKED",error:String(e.message)});continue}
  try{for(const mobile of [false,true]){
  const ctx=await browser.newContext({viewport:mobile?{width:390,height:844}:{width:1120,height:900},hasTouch:mobile, ...(name!=="firefox"?{isMobile:mobile}:{}),reducedMotion:"no-preference"}),p=await ctx.newPage();p.setDefaultTimeout(7000);
  const report={browser:name,version:browser.version(),device:mobile?"mobile-emulated":"desktop",checks:[],pageErrors:[]};results.push(report);p.on("pageerror",e=>report.pageErrors.push(String(e.message).slice(0,300)));
  const prefix=dest+"/"+name+"-"+report.device;
  try{
- await p.goto(base+"/?diagnostics=1",{waitUntil:"networkidle"});await present(p,"create_brief",{document:mixedDemo});
+ await p.goto(base+"/?diagnostics=1",{waitUntil:"networkidle"});
+ report.webgl2=await p.evaluate(()=>{const gl=document.createElement("canvas").getContext("webgl2");if(!gl)return {available:false};const ext=gl.getExtension("WEBGL_debug_renderer_info");const info={available:true,renderer:ext?gl.getParameter(ext.UNMASKED_RENDERER_WEBGL):gl.getParameter(gl.RENDERER),version:gl.getParameter(gl.VERSION)};gl.getExtension("WEBGL_lose_context")?.loseContext();return info});console.log(name,report.device,"WebGL2",JSON.stringify(report.webgl2));await present(p,"create_brief",{document:mixedDemo});
  await p.waitForFunction(()=>[...document.querySelectorAll(".embedded-engine .engine-shell")].length===4&&[...document.querySelectorAll(".embedded-engine .engine-shell")].every(e=>e.dataset.renderState!=="loading"),null,{timeout:15000}).catch(()=>{});
  await p.waitForTimeout(900);
  let first=await evidence(p);await writeFile(prefix+"-render.json",JSON.stringify(first,null,2));await p.screenshot({path:prefix+"-mixed.png",fullPage:true});
