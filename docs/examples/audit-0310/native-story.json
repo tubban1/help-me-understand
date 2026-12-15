@@ -1,0 +1,165 @@
+{
+  "artboard": {
+    "title": "Copper Fin / Return",
+    "summary": "A single abstract copper fin turns through a restrained, continuous arc and returns.",
+    "canvas": {
+      "width": 800,
+      "height": 600
+    },
+    "art": {
+      "paper": "#F5F2EC",
+      "ink": "#292622",
+      "font": "system",
+      "texture": "none",
+      "stroke": 1,
+      "roughness": 0.12,
+      "wash": 0.08,
+      "seed": 19
+    },
+    "marks": [
+      {
+        "kind": "native",
+        "element": {
+          "id": "fin",
+          "x": 300,
+          "y": 180,
+          "w": 200,
+          "h": 240,
+          "kind": "vector",
+          "fill": "solid",
+          "stroke": 0.6,
+          "strokeColor": "#70452F",
+          "paint": {
+            "type": "linear",
+            "from": [
+              10,
+              90
+            ],
+            "to": [
+              90,
+              10
+            ],
+            "stops": [
+              {
+                "at": 0,
+                "color": "#70452F"
+              },
+              {
+                "at": 0.48,
+                "color": "#D79A69"
+              },
+              {
+                "at": 1,
+                "color": "#9A5537"
+              }
+            ]
+          },
+          "commands": [
+            {
+              "op": "M",
+              "to": [
+                6,
+                94
+              ]
+            },
+            {
+              "op": "L",
+              "to": [
+                75,
+                4
+              ]
+            },
+            {
+              "op": "Q",
+              "control": [
+                83,
+                0
+              ],
+              "to": [
+                88,
+                7
+              ]
+            },
+            {
+              "op": "L",
+              "to": [
+                34,
+                90
+              ]
+            },
+            {
+              "op": "Q",
+              "control": [
+                18,
+                100
+              ],
+              "to": [
+                6,
+                94
+              ]
+            },
+            {
+              "op": "Z"
+            }
+          ]
+        }
+      },
+      {
+        "id": "pivot",
+        "kind": "ellipse",
+        "box": [
+          380,
+          292,
+          40,
+          40
+        ],
+        "fill": "#70452F"
+      }
+    ],
+    "sequence": [
+      {
+        "title": "Rest",
+        "show": [
+          "fin",
+          "pivot"
+        ],
+        "pose": [
+          {
+            "mark": "fin",
+            "rotation": -45
+          }
+        ]
+      },
+      {
+        "title": "Turn",
+        "show": [
+          "fin",
+          "pivot"
+        ],
+        "pose": [
+          {
+            "mark": "fin",
+            "rotation": 45
+          }
+        ]
+      },
+      {
+        "title": "Return",
+        "show": [
+          "fin",
+          "pivot"
+        ],
+        "pose": [
+          {
+            "mark": "fin",
+            "rotation": -45
+          }
+        ]
+      }
+    ]
+  },
+  "story": {
+    "direction": "cinematic",
+    "voice": "silent"
+  }
+}
