@@ -27,7 +27,7 @@ test("signed canonical production subject: telemetry issues capability, encrypte
   assert.equal((await call("/call",event,{...base,environment:"preview"})).status,401);
   assert.equal((await call("/call",{...event,version:"0.29.4"})).status,400);
   const minted=await call("/call",event);assert.equal(minted.status,200,JSON.stringify(minted));assert.match(minted.body.capability,/^[a-f0-9]{64}$/);
-  assert.equal((await call("/call",{...event,id:randomUUID()},legacy,true)).status,200);
+  assert.equal((await call("/call",{...event,id:randomUUID()},legacy,true)).status,401);
   const r=newRecovery(),work={format:"world2-work-1",mode:"brief",document:{...compositionDemo,title:"Synthetic encrypted work"}};
   const encrypted=await seal(r,1,work);assert.ok(!JSON.stringify(encrypted).includes(work.document.title));
   const identity={id:r.id,token:r.token};

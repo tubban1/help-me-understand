@@ -18,7 +18,7 @@ async function capability(db,t){if(!token(t))return null;return db.prepare("SELE
 const empty={latency_ms:0,warnings:0,candidates:0,overflow_before:0,overflow_after:0,small_labels:0,corrections:0,rating:0};
 function feedbackId(id,n){return id.slice(0,-1)+n;}
 export default {
- async fetch(req,env){if(!await authorize(req,{getKeys:(issuer,force)=>trustedKeys(env.DB,issuer,force),legacySubjectDuringCutover:env.HMI_CUTOVER_LEGACY_SUBJECT==="1",onReject:reason=>console.warn(JSON.stringify({event:"oidc_reject",reason}))}))return response(401,{error:"unauthorized"});if(req.method!=="POST")return response(405,{error:"method"});let b;try{const text=await req.text();if(text.length>(new URL(req.url).pathname==='/works'?165000:18000))return response(413,{error:"too_large"});b=JSON.parse(text)}catch{return response(400,{error:"invalid_json"})}
+ async fetch(req,env){if(!await authorize(req,{getKeys:(issuer,force)=>trustedKeys(env.DB,issuer,force),onReject:reason=>console.warn(JSON.stringify({event:"oidc_reject",reason}))}))return response(401,{error:"unauthorized"});if(req.method!=="POST")return response(405,{error:"method"});let b;try{const text=await req.text();if(text.length>(new URL(req.url).pathname==='/works'?165000:18000))return response(413,{error:"too_large"});b=JSON.parse(text)}catch{return response(400,{error:"invalid_json"})}
  const path=new URL(req.url).pathname,db=env.DB;try{
  if(path==="/works")return await workRoute(db,b);
  if(path==="/lab/claim"||path==="/lab/submit")return await labRoute(db,path,b);

@@ -1,5 +1,6 @@
 import {createMcpHandler,isLegacyRequest} from "@modelcontextprotocol/server";
 import {StreamableHTTPServerTransport} from "@modelcontextprotocol/sdk/server/streamableHttp.js";
+import {studioPreview} from "../scripts/studio-preview.mjs";
 import {recorder} from "../lib/telemetry.mjs";
 import {createServer} from "../lib/server.mjs";
 export default async function handler(req,res,{originalExcerpts,renderArtifact,enableRenderWork=process.env.VISUAL_ENABLE_RENDER_WORK==="1"}={}){
@@ -17,7 +18,7 @@ export default async function handler(req,res,{originalExcerpts,renderArtifact,e
  const hosts=new Set(["visual.world2.co","help-me-understand.world2.co","127.0.0.1:4182","localhost:4182",process.env.VERCEL_URL,process.env.VERCEL_BRANCH_URL,process.env.VERCEL_PROJECT_PRODUCTION_URL].filter(Boolean));
  if(typeof host!=="string"||!hosts.has(host))return res.status(403).json({jsonrpc:"2.0",id:null,error:{code:-32000,message:"Host not permitted"}});
  widgetDomain=new URL("https://"+host).origin;
- const options={originalExcerpts,renderArtifact,enableRenderWork,record:process.env.VERCEL_ENV==="preview"?async()=>null:recorder(req.headers["x-vercel-oidc-token"]),widgetDomain};
+ const options={originalExcerpts,renderArtifact:renderArtifact??(process.env.VERCEL_ENV?studioPreview:undefined),enableRenderWork,record:process.env.VERCEL_ENV==="preview"?async()=>null:recorder(req.headers["x-vercel-oidc-token"]),widgetDomain};
  const headers=new Headers();for(const [k,v] of Object.entries(req.headers))if(v!==undefined)headers.set(k,Array.isArray(v)?v.join(", "):String(v));
  const request=new Request(widgetDomain+"/mcp",{method:"POST",headers,body:JSON.stringify(req.body)});
  if(await isLegacyRequest(request,req.body,{maxRequestBodySize:180000})){
