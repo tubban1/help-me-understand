@@ -5,7 +5,7 @@ import {uiText} from "../lib/locale.mjs";
 import {positionScene} from "./beat-travel.js";
 import {drawOutcomeGrid} from "./outcome-grid.js";
 import {deliverFrameForReview} from "./review-feedback.js";
-import {layoutStaticLabels,applyMobileReadingScale} from "./reading-layout.js";
+import {layoutStaticLabels} from "./reading-layout.js";
 import {createChrome,diagnosticsEnabled,hasEvidence,evidenceRefs,elementLabel,setSelectable} from "./chrome.js";
 import {drawDecisionOrbit} from "./decision-orbit.js";
 import {drawAtlasMark} from "./atlas-mark.js";
@@ -301,8 +301,7 @@ export function createCompositionView(input,{isDemo=false,bridge=null,onChange=(
   if(!root.isConnected)return;
   const staticNative=!doc.steps.length&&!timeline&&mode==="brief"&&!panels.size;
   if(staticNative)layoutStaticLabels(doc,nodes);
-  applyMobileReadingScale({picture,viewport,doc,enabled:!timeline&&!panels.size&&!narrow});
-  root.dataset.mobileLayout=narrow&&media.matches?"authored-narrow":viewport.dataset.readingPan?"reading-fallback":"canvas";
+  root.dataset.mobileLayout=narrow&&media.matches?"authored-narrow":"canvas";
  }
  function draw(){ranking=mode==="brief"&&pairedReading(doc);shaderRuntime?.dispose();shaderRuntime=shaderLayers(doc);engineCleanup.forEach(f=>f());engineCleanup=[];panels.clear();engineLayer.replaceChildren();picture.replaceChildren();picture.append(svg("rect",{width:W,height:H,fill:theme.paper,"pointer-events":"none"}));drawArt();nodes.clear();doc.elements.forEach((e,i)=>{let g=renderElement(e,i);nodes.set(e.id,g);picture.append(g)});update(false);shaderRuntime.render(controller?.state().time??0);syncReadingLayout()}
  function update(animated=true){if(animation)animation.kill();animation=gsap.timeline({paused:!animated||reduce,onUpdate:syncPanels});let s=step>=0?doc.steps[step]:null,shown=s?new Set(s.show):null;

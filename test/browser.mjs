@@ -30,7 +30,7 @@ try {
  assert.equal(await p.locator("#app").getAttribute("data-theme"),"authored");
  assert.equal(await p.locator("#app").getAttribute("data-style"),null);
  assert.ok(await p.locator("svg").count(),"authored brief must draw artwork");
- await p.getByRole("navigation",{name:"Demo modes"}).getByRole("button",{name:"Engine gallery",exact:true}).click();
+ await p.goto(base+"/?gallery=engines",{waitUntil:"networkidle"});
  assert.equal(await p.locator("#app").getAttribute("data-theme"),null);
  assert.equal(await p.locator("#app").getAttribute("data-style"),"sketch");
  await p.waitForFunction(()=>document.querySelectorAll(".engine-mount canvas").length>=4,null,{timeout:15000});

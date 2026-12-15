@@ -121,5 +121,3 @@
 .quantity-balance .balance-title .scene-heading{width:100%;max-height:108px;overflow:hidden}
 @media(max-width:520px){.balance-title:has(.scene-heading){font-size:19px;grid-template-columns:minmax(0,1fr) 39%}}
 
-.canvas-viewport[data-reading-pan="true"]{overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain}
-.canvas-viewport[data-reading-pan="true"]>svg{width:max(100%,var(--readable-width));max-width:none;height:auto;touch-action:pan-x pan-y}

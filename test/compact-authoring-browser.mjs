@@ -20,7 +20,7 @@ try{
  await new Promise((ok,fail)=>{const t=setTimeout(()=>fail(Error("startup")),10000);child.stdout.on("data",b=>{if(String(b).includes("4182")){clearTimeout(t);ok()}});child.once("exit",fail)});
  const rpc=async(method,params={})=>{const j=await(await fetch("http://127.0.0.1:4182/mcp",{method:"POST",headers:{"content-type":"application/json",accept:"application/json, text/event-stream"},body:JSON.stringify({jsonrpc:"2.0",id:1,method,params})})).json();assert.ok(j.result&&!j.result.isError,JSON.stringify(j).slice(0,800));return j.result};
  assert.equal((await rpc("initialize",{protocolVersion:"2025-11-25",capabilities:{},clientInfo:{name:"compact-check",version:"1"}})).serverInfo.version,"0.32.8");
- assert.equal((await rpc("tools/list")).tools.length,4);
+ assert.deepEqual((await rpc("tools/list")).tools.map(t=>t.name).sort(),["create_brief","create_explorer","create_story","explain","get_visual_guide"]);
  const rows=[];
  for(const [id,board] of [["compact",artboard],["explicit",explicit]]){
   const draft={mode:"brief",artboard:board};

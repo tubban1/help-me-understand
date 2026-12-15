@@ -1,0 +1,191 @@
+{
+  "question": "How does light move through a camera?",
+  "goal": "process",
+  "mode": "story",
+  "language": "en",
+  "voice": "device",
+  "sources": [
+    {
+      "id": "answer",
+      "label": "Source answer",
+      "excerpt": "Light enters through a lens. The aperture regulates how much light enters. The sensor records incoming light. No exposure settings are specified."
+    }
+  ],
+  "facts": [
+    {
+      "id": "lens",
+      "source": "answer",
+      "quote": "Light enters through a lens."
+    },
+    {
+      "id": "aperture",
+      "source": "answer",
+      "quote": "The aperture regulates how much light enters."
+    },
+    {
+      "id": "sensor",
+      "source": "answer",
+      "quote": "The sensor records incoming light."
+    },
+    {
+      "id": "limit",
+      "source": "answer",
+      "quote": "No exposure settings are specified."
+    }
+  ],
+  "beats": [
+    "lens",
+    "aperture",
+    "sensor",
+    "limit"
+  ],
+  "takeaway": "sensor",
+  "illustrations": [
+    {
+      "source": "answer",
+      "subject": "Light enters through a lens.",
+      "parts": [
+        {
+          "id": "body",
+          "kind": "rect",
+          "box": [
+            9,
+            28,
+            82,
+            48
+          ],
+          "fill": "#183042",
+          "radius": 9
+        },
+        {
+          "id": "front",
+          "kind": "ellipse",
+          "box": [
+            8,
+            34,
+            18,
+            36
+          ],
+          "fill": "#31596B"
+        },
+        {
+          "id": "glass",
+          "kind": "ellipse",
+          "box": [
+            11,
+            38,
+            12,
+            28
+          ],
+          "gradient": {
+            "colors": [
+              "#B9E5DD",
+              "#5794A0"
+            ],
+            "angle": 20
+          }
+        },
+        {
+          "id": "barrel",
+          "kind": "rect",
+          "box": [
+            28,
+            39,
+            17,
+            26
+          ],
+          "fill": "#496A76",
+          "radius": 4
+        },
+        {
+          "id": "aperture",
+          "kind": "ellipse",
+          "box": [
+            47,
+            37,
+            18,
+            30
+          ],
+          "fill": "#07151D",
+          "stroke": "#D6B36A",
+          "strokeWidth": 2
+        },
+        {
+          "id": "sensor",
+          "kind": "rect",
+          "box": [
+            75,
+            35,
+            5,
+            34
+          ],
+          "fill": "#D7B36B",
+          "radius": 1
+        },
+        {
+          "id": "ray1",
+          "kind": "path",
+          "box": [
+            21,
+            44,
+            53,
+            6
+          ],
+          "points": [
+            [
+              0,
+              50
+            ],
+            [
+              100,
+              0
+            ]
+          ],
+          "stroke": "#F4D784",
+          "strokeWidth": 2,
+          "fill": "none"
+        },
+        {
+          "id": "ray2",
+          "kind": "path",
+          "box": [
+            21,
+            50,
+            53,
+            6
+          ],
+          "points": [
+            [
+              0,
+              0
+            ],
+            [
+              100,
+              50
+            ]
+          ],
+          "stroke": "#F4D784",
+          "strokeWidth": 2,
+          "fill": "none"
+        }
+      ]
+    }
+  ],
+  "art": {
+    "paper": "#F4F0E7",
+    "ink": "#183042",
+    "palette": {
+      "amber": "#D7B36B",
+      "blue": "#5794A0",
+      "green": "#6D9B8C",
+      "muted": "#75838A"
+    },
+    "font": "system",
+    "stroke": 1.6,
+    "roughness": 0.12,
+    "bowing": 0.2,
+    "wash": 0.1,
+    "texture": "none"
+  },
+  "status": "supplied"
+}

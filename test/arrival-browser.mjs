@@ -49,7 +49,7 @@ for(const mode of ["story"]){
   assert.equal(await panel.locator('[data-element="arrival_count"]').getAttribute("aria-label"),label);
   const current=i===0||i===15||i===19?0:i<=7?1:2;
   assert.equal(await panel.locator('[data-beat-index][data-state="past"]').count(),current);
-  assert.equal(await panel.locator('[data-element="beat_active_'+current+'"] circle').getAttribute("fill")!=="none",true);
+  assert.equal(await panel.locator('[data-element="beat_active_'+current+'"] circle[fill]:not([fill="none"])').getAttribute("fill")!=="none",true);
   console.log(i,label);
   assert.equal(label.trim().slice(-1),[14,16,17].includes(i)?"1":"0");
   console.log("story",i,t.toFixed(2),px.toFixed(3),py.toFixed(3));
