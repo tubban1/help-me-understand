@@ -12,7 +12,7 @@ export async function publicKeys(scope,fetcher=fetch){
 export default async function handler(req,res){
  res.setHeader("Cache-Control","no-store");
  if(req.method!=="GET")return res.status(405).json({error:"method"});
- const scope=req.query?.scope??new URL(req.url,"https://visual.world2.co").searchParams.get("scope");
+ const scope=req.query?.scope??new URL(req.url,"https://help-me-understand.world2.co").searchParams.get("scope");
  if(typeof scope!=="string"||!Object.hasOwn(issuers,scope))return res.status(400).json({error:"scope"});
  try{const data=await publicKeys(scope);res.setHeader("Cache-Control","public, max-age=60, s-maxage=120, must-revalidate");return res.status(200).json(data)}catch{return res.status(503).json({error:"public_key_source_unavailable"})}
 }

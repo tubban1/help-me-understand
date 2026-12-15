@@ -1,4 +1,6 @@
 // Preview only: independent pages, no external origins, downloads or navigation.
+import {readState} from "./render-state.mjs";
+import {assertObservedState} from "../lib/delivery.mjs";
 import {pixelProbe} from "./pixel-probe.mjs";
 import {createHash} from "node:crypto";
 import {readFile} from "node:fs/promises";
@@ -44,6 +46,7 @@ export async function studioPreview(request,{timeout=13000,preview,session}={}){
  if(time!==undefined)await page.getByRole("slider",{name:({zh:"播放进度",en:"Timeline position",de:"Zeitposition",fr:"Position temporelle"})[work.document.language]}).fill(String(time));
  await page.evaluate(async()=>{document.body.getBoundingClientRect();await document.fonts.ready;await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))});
  if(await page.locator('[data-visible="1"][data-math-state]:not([data-math-state=ready]),.embedded-engine').count())throw Error("Optional engine requires host inspection");
+ const observedState=assertObservedState({...request,...(time===undefined?{}:{time})},await readState(page));
  const visualIssues=await page.evaluate(()=>{
   const issues=[],canvas=document.querySelector(".canvas-viewport>svg").getBoundingClientRect();
   for(const el of document.querySelectorAll('.canvas-viewport [data-visible="1"] text')){
@@ -59,7 +62,7 @@ export async function studioPreview(request,{timeout=13000,preview,session}={}){
  const count=await page.locator('[data-visible="1"] text[data-arrivals]').allTextContents();
  const bytes=await page.screenshot({clip:{x:0,y:0,width:760,height:h},fullPage:true,animations:"disabled"});
  const pixelAudit=await page.evaluate(pixelProbe,bytes.toString("base64")).catch(()=>null);
- return {pixelAudit,visualIssues,format:"png",mimeType:"image/png",sha256:createHash("sha256").update(bytes).digest("hex"),bytes:bytes.length,data:bytes.toString("base64"),arrivalReadout:count.length?Number(count[0].match(/(\d+)\s*$/)?.[1]):undefined};
+ return {observedState,pixelAudit,visualIssues,format:"png",mimeType:"image/png",sha256:createHash("sha256").update(bytes).digest("hex"),bytes:bytes.length,data:bytes.toString("base64"),arrivalReadout:count.length?Number(count[0].match(/(\d+)\s*$/)?.[1]):undefined};
  }finally{if(!session)await browser.close()}
 }
 studioPreview.autoPreview=true;

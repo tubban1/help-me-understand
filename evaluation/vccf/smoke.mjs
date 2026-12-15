@@ -18,7 +18,7 @@ async function rpc(name,args){
  const j=await r.json();if(!r.ok||j.error)throw Error("MCP "+r.status+" "+JSON.stringify(j.error??{}).slice(0,200));return j.result;
 }
 const specs=[
- {runId:"fixture-step-story",tool:"create_story",args:{document:compositionDemo,story:{voice:"silent",autoAdvance:false}},samples:[{id:"initial"}]},
+ {runId:"fixture-step-story",tool:"create_story",args:{document:compositionDemo,story:{voice:"silent",autoAdvance:false}},samples:[{id:"step0",step:0},{id:"step1",step:1},{id:"step2",step:2}]},
  {runId:"fixture-brief",tool:"create_brief",args:{document:compositionDemo},samples:[{id:"initial"}]},
  {runId:"fixture-story",tool:"create_story",args:timelineFixture,samples:[{id:"t0",time:0},{id:"t4",time:4}]},
  {runId:"fixture-explorer",tool:"create_explorer",args:exampleExplorer,samples:[{id:"initial"},{id:"changed",values:{r:120,c:60}}]}

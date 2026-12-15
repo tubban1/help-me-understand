@@ -1,0 +1,9 @@
+import {spawn} from "node:child_process";import assert from "node:assert/strict";import {mkdir,writeFile} from "node:fs/promises";import {join} from "node:path";import {createHash} from "node:crypto";import {before,after} from "./fixtures/layout-critique.mjs";
+const out=process.env.VIS_OUT||"/tmp/hmi-layout-critique";await mkdir(out,{recursive:true});
+const child=spawn(process.execPath,["scripts/dev.mjs"],{env:{...process.env,VISUAL_ENABLE_LOCAL_RENDER:"1",VISUAL_ENABLE_RENDER_WORK:"0"},stdio:["ignore","pipe","pipe"]});child.stderr.resume();
+try{await new Promise((ok,fail)=>{const t=setTimeout(()=>fail(Error("startup")),12000);child.stdout.on("data",b=>{if(String(b).includes("4182")){clearTimeout(t);ok()}});child.once("exit",fail)});
+const response=await fetch("http://127.0.0.1:4182/mcp",{method:"POST",headers:{"content-type":"application/json",accept:"application/json, text/event-stream"},body:JSON.stringify({jsonrpc:"2.0",id:1,method:"tools/call",params:{name:"get_visual_guide",arguments:{topic:"creative",section:"compare",draft:{mode:"brief",comparison:{before,after}}}}})});
+const j=await response.json(),r=j.result;assert.ok(r&&!r.isError,JSON.stringify(j).slice(0,900));const receipt=r.structuredContent.example,images=r.content.filter(x=>x.type==="image");assert.equal(receipt.status,"frames-rendered");assert.equal(images.length,2);assert.equal(receipt.pixelsChanged,true);assert.deepEqual(receipt.before.observedState.labels,receipt.after.observedState.labels);
+for(const [i,phase] of ["before","after"].entries()){const data=Buffer.from(images[i].data,"base64");assert.equal(createHash("sha256").update(data).digest("hex"),receipt[phase].sha256);await writeFile(join(out,phase+".png"),data);}
+await writeFile(join(out,"receipt.json"),JSON.stringify(receipt,null,2));console.log("PASS two real rendered revisions; matched content and display state; no aesthetic verdict");
+}finally{child.kill()}

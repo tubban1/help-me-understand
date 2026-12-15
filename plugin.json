@@ -1,6 +1,6 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
-  "name": "world2-visual",
+  "name": "help-me-understand",
   "version": "0.32.8",
   "description": "Understand complex ideas with visual comparisons, animated explanations and interactive models.",
   "extensions": {

@@ -1,0 +1,7 @@
+# Product storage identity cutover
+
+Product-only infrastructure, no VCCF runtime or database access. Preserve the existing D1 database by stable ID; do not export user content or copy its encryption material. Deploy the reviewed modules under help-me-understand-storage, initially set HMI_CUTOVER_LEGACY_SUBJECT=1 only while moving the existing Vercel project with the same stable project ID. The exact issuer, audience, owner ID, project ID, signed subject and production environment remain enforced. No preview or other project is trusted. After rename and live authenticated encrypted-work CRUD, remove this temporary flag; strict new subject is the default. Disable old Worker triggers and old routing only after the new service and scheduled key refresh are verified. Do not delete data.
+
+The old MCP URI/listing is a separate publication gate: the installed private app metadata does not expose its endpoint. Confirm live host resource discovery on the canonical domain before removing aliases. The old public listing identity and app-dashboard unpublish control must be verified independently. Do not assume plugin manifest edits update an App-backed plugin's MCP binding.
+
+Tests use synthetic signed RSA JWTs and local SQLite. They do not establish production authentication. Live smoke must create a synthetic capability, save encrypted work, append/read history, reject wrong token, delete, re-read denied. Never print capability, token or recovery key. Evidence records statuses only.

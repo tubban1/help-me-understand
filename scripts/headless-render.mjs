@@ -6,12 +6,13 @@ import {join} from "node:path";
 import {createHash} from "node:crypto";
 import {fileURLToPath,pathToFileURL} from "node:url";
 import {compileSemantic} from "../lib/semantic-story.mjs";
-import {normalizeRender} from "../lib/delivery.mjs";
+import {readState} from "./render-state.mjs";
+import {normalizeRender,assertObservedState} from "../lib/delivery.mjs";
 const root=fileURLToPath(new URL("../public/",import.meta.url));
 const origin="http://127.0.0.1:4182";
 const MIME={png:"image/png",svg:"image/svg+xml",json:"application/json"};
 export async function renderWork(raw,{executablePath=process.env.CHROME_PATH,timeout=25000,preview=false}={}){
- const request=normalizeRender(raw);let data,arrivalReadout;
+ const request=normalizeRender(raw);let data,arrivalReadout,observedState;
  if(request.format==="json")data=Buffer.from(JSON.stringify(request.work,null,2));
  else{
  const dir=await mkdtemp(join(tmpdir(),"world2-render-"));let browser;
@@ -45,17 +46,21 @@ export async function renderWork(raw,{executablePath=process.env.CHROME_PATH,tim
    if(match)arrivalReadout=Number(match[1]);
   }
  }
- const labels=request.work.document.language==="zh"?{png:"导出 PNG",svg:"导出 SVG"}:{png:"Export PNG",svg:"Export SVG"};
+ if(await page.locator('.canvas-viewport .engine-shell[data-render-state="error"]').count())throw Error("Renderer engine reported error");
+ await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
+ observedState=assertObservedState(request,await readState(page));
+ const labels={png:request.work.document.language==="zh"?"导出 PNG":"Export PNG",svg:({zh:"导出 SVG",de:"SVG exportieren",fr:"Exporter SVG"}[request.work.document.language]??"Export SVG")};
  await page.locator(".composition-editor > summary").click();await page.locator(".export-menu > summary").click();
  const [download]=await Promise.all([page.waitForEvent("download",{timeout}),page.getByRole("button",{name:labels[request.format],exact:true}).click()]);
  const path=join(dir,"frame."+request.format);await download.saveAs(path);data=await readFile(path);
  if(preview&&request.format==="png"){const encoded=await page.evaluate(async b64=>{const img=new Image();img.src="data:image/png;base64,"+b64;await img.decode();let limit=960;while(limit>=360){const scale=Math.min(1,limit/Math.max(img.width,img.height)),c=document.createElement("canvas");c.width=Math.max(1,Math.round(img.width*scale));c.height=Math.max(1,Math.round(img.height*scale));c.getContext("2d").drawImage(img,0,0,c.width,c.height);const d=c.toDataURL("image/png").split(",")[1];if(d.length<=440000)return d;limit=Math.floor(limit*.75);}throw Error("Unable to fit preview transport budget");},data.toString("base64"));data=Buffer.from(encoded,"base64");}
 
+ const after=assertObservedState(request,await readState(page));if(JSON.stringify(after)!==JSON.stringify(observedState))throw Error("Displayed state changed during frame export");
  if(errors.length)throw Error("Renderer page errors: "+errors.join("; ").slice(0,400));
  }finally{await browser?.close();await rm(dir,{recursive:true,force:true})}
  }
  if(data.length>4_000_000)throw Error("Rendered artifact exceeds 4 MB; reduce canvas complexity");
- return {...(arrivalReadout!==undefined?{arrivalReadout}:{}),format:request.format,mimeType:MIME[request.format],bytes:data.length,sha256:createHash("sha256").update(data).digest("hex"),data:data.toString("base64"),scope:request.format==="json"?"editable-work":"single-frame"};
+ return {...(observedState?{observedState}:{}),...(arrivalReadout!==undefined?{arrivalReadout}:{}),format:request.format,mimeType:MIME[request.format],bytes:data.length,sha256:createHash("sha256").update(data).digest("hex"),data:data.toString("base64"),scope:request.format==="json"?"editable-work":"single-frame"};
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
  const {writeFile}=await import("node:fs/promises");try{const raw=JSON.parse(await readFile(process.argv[2],"utf8"));const result=await renderWork(raw);await writeFile(process.argv[3],Buffer.from(result.data,"base64"));console.log(JSON.stringify({...result,data:undefined}));}catch(e){console.error(e.message);process.exitCode=1;}

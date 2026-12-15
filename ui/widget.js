@@ -142,7 +142,7 @@ function renderComposition(){
  const plan=equalGroups(m,d.title),balance=!plan&&quantityBalance(m);
  const groups=plan?groupView(plan,d.art,d.title):balance?balanceView(balance,d):null;
  const controls=el("section","explorer-controls");const store=createScenarioStore(m),labels=new Map();let view=null,holder=el("div","explorer-view"),results=el("div","explorer-results"),frame=null;
- for(const v of m.variables){let label=el("label","explorer-input"),line=el("span","explorer-label"),value=el("strong",null,String(v.initial)+(v.unit?" "+v.unit:"")),input=el("input");line.append(el("span",null,v.label),value);input.type="range";input.min=v.min;input.max=v.max;input.step=v.step;input.value=v.initial;input.setAttribute("aria-label",v.label);label.append(line,input);controls.append(label);labels.set(v.id,{value,input});input.oninput=()=>{store.set(v.id,Number(input.value))}}
+ for(const v of m.variables){let label=el("label","explorer-input"),line=el("span","explorer-label"),value=el("strong",null,String(v.initial)+(v.unit?" "+v.unit:"")),input=el("input");line.append(el("span",null,v.label),value);input.type="range";input.dataset.scenarioInputId=v.id;input.min=v.min;input.max=v.max;input.step=v.step;input.value=v.initial;input.setAttribute("aria-label",v.label);label.append(line,input);controls.append(label);labels.set(v.id,{value,input});input.oninput=()=>{store.set(v.id,Number(input.value))}}
  const reset=button(uiText(d.language,"Reset inputs","重置参数","Eingaben zurücksetzen","Réinitialiser les paramètres"),()=>{store.reset()},"quiet");controls.append(reset);
  if(groups&&m.variables.length===1){
   const v=m.variables[0];
