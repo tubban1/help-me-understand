@@ -53,7 +53,7 @@ export function lazyEngine(name,block,cleanup,theme="sketch"){
  let active=true,dispose=null,current=block;box.__updateScene=next=>{current=next;mount.__updateScene?.(next)};
  const load=()=>{
  if(window.World2VisualEngines?.[name])return Promise.resolve(window.World2VisualEngines[name]);
- if(!engines.has(name))engines.set(name,new Promise((resolve,reject)=>{let s=document.createElement("script");s.src=serviceOrigin()+"/assets/v0291/"+name+".js";s.onload=()=>window.World2VisualEngines?.[name]?resolve(window.World2VisualEngines[name]):reject(Error("Engine registration missing"));s.onerror=()=>reject(Error("Engine could not load"));document.head.append(s)}).catch(e=>{engines.delete(name);throw e}));
+ if(!engines.has(name))engines.set(name,new Promise((resolve,reject)=>{let s=document.createElement("script");s.src=serviceOrigin()+"/assets/v0328/"+name+".js";s.onload=()=>window.World2VisualEngines?.[name]?resolve(window.World2VisualEngines[name]):reject(Error("Engine registration missing"));s.onerror=()=>reject(Error("Engine could not load"));document.head.append(s)}).catch(e=>{engines.delete(name);throw e}));
  return engines.get(name)};
  // Let the host commit the DOM before canvas/WebGL measurements.
  requestAnimationFrame(()=>load().then(fn=>{if(!active)return;mount.dataset.theme=typeof theme==="object"?"authored":theme;dispose=fn(mount,current,theme);box.dataset.renderState="ready";msg.remove();box.dispatchEvent(new Event("visual-engine-ready",{bubbles:true}))}).catch(err=>{if(!active)return;box.dataset.renderState="error";box.dataset.renderError=String(err?.message??err).slice(0,180);msg.textContent="Interactive renderer unavailable in this host. The source data below is still readable.";mount.remove()}));

@@ -1,0 +1,129 @@
+{
+  "artboard": {
+    "title": "A Field of Twenty-Four",
+    "summary": "Move the slider to divide 24 illustrated tokens between two colored groups. Each group shows its actual glyph count and number.",
+    "canvas": {
+      "width": 900,
+      "height": 600
+    },
+    "art": {
+      "paper": "#F6F1E7",
+      "ink": "#263238",
+      "font": "serif",
+      "texture": "dot",
+      "textureStrength": 0.02,
+      "stroke": 1.4,
+      "roughness": 0.25,
+      "bowing": 0.1,
+      "wash": 0.08,
+      "seed": 24
+    },
+    "marks": [
+      {
+        "id": "heading",
+        "kind": "text",
+        "box": [
+          60,
+          35,
+          780,
+          50
+        ],
+        "text": "A FIELD OF TWENTY-FOUR",
+        "size": 29,
+        "color": "#263238"
+      },
+      {
+        "id": "instruction",
+        "kind": "text",
+        "box": [
+          60,
+          88,
+          780,
+          36
+        ],
+        "text": "Slide the marker; the two colors always make one whole set.",
+        "size": 20,
+        "color": "#47535A"
+      },
+      {
+        "id": "first",
+        "kind": "count",
+        "box": [
+          80,
+          170,
+          330,
+          300
+        ],
+        "label": "Group A",
+        "unit": "tokens",
+        "count": 9,
+        "color": "#1D7180"
+      },
+      {
+        "id": "second",
+        "kind": "count",
+        "box": [
+          490,
+          170,
+          330,
+          300
+        ],
+        "label": "Group B",
+        "unit": "tokens",
+        "count": 15,
+        "color": "#B9583F"
+      },
+      {
+        "id": "total",
+        "kind": "text",
+        "box": [
+          300,
+          510,
+          300,
+          35
+        ],
+        "text": "TOGETHER · 24 TOKENS",
+        "size": 20,
+        "color": "#263238"
+      }
+    ],
+    "scenario": {
+      "inputs": [
+        {
+          "id": "groupA",
+          "label": "Tokens in blue group",
+          "range": [
+            0,
+            24,
+            1,
+            9
+          ],
+          "unit": "tokens"
+        }
+      ],
+      "derive": [
+        {
+          "id": "groupB",
+          "label": "Tokens in coral group",
+          "op": "subtract",
+          "operands": [
+            24,
+            "groupA"
+          ],
+          "unit": "tokens",
+          "decimals": 0
+        }
+      ],
+      "bind": [
+        {
+          "mark": "first",
+          "value": "groupA"
+        },
+        {
+          "mark": "second",
+          "value": "groupB"
+        }
+      ]
+    }
+  }
+}

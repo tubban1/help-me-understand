@@ -6,7 +6,7 @@ import {InMemoryTransport} from "@modelcontextprotocol/sdk/inMemory.js";
 import {visualGuide} from "../lib/visual-guide.mjs";
 import {portableFromPresentation} from "../lib/delivery.mjs";
 import health from "../api/health.mjs";
-const names=["create_brief","create_explorer","create_story","get_visual_guide"];
+const names=["create_brief","create_explorer","create_story","explain","get_visual_guide"];
 for(const options of [{},{enableRenderWork:false,renderArtifact:async()=>{throw Error("disabled renderer called")}},{enableRenderWork:true}]){
  test("render_work registration and discovery "+JSON.stringify({enabled:options.enableRenderWork,hasRenderer:!!options.renderArtifact}),async()=>{
  const enabled=options.enableRenderWork===true,[a,b]=InMemoryTransport.createLinkedPair(),s=createServer(options),c=new Client({name:"export-flag-test",version:"1"});try{
@@ -19,4 +19,4 @@ for(const options of [{},{enableRenderWork:false,renderArtifact:async()=>{throw 
  }finally{await c.close();await s.close()}
  });
 }
-test("health reports patch version",()=>{let result;health({}, {setHeader(){},status(n){assert.equal(n,200);return this},json(v){result=v;return v}});assert.equal(result.version,"0.30.7")});
+test("health reports patch version",()=>{let result;health({}, {setHeader(){},status(n){assert.equal(n,200);return this},json(v){result=v;return v}});assert.equal(result.version,"0.32.8")});

@@ -19,9 +19,9 @@ try{
  for(const [id,board] of [["nested",a],["absolute",b]]){
   const draft={mode:"brief",artboard:board};
   const p=await c.callTool({name:"get_visual_guide",arguments:{topic:"creative",section:"preflight",draft}});assert.equal(p.structuredContent.example.ok,true);
-  const cr=await c.callTool({name:"create_brief",arguments:{artboard:board}});assert.equal(cr._meta["world2/rendererVersion"],"0.30.7");docs.push(cr.structuredContent.presentation.document);
+  const cr=await c.callTool({name:"create_brief",arguments:{artboard:board}});assert.equal(cr._meta["world2/rendererVersion"],"0.32.8");docs.push(cr.structuredContent.presentation.document);
   const r=await c.callTool({name:"get_visual_guide",arguments:{topic:"creative",section:"preview",draft}});assert.ok(!r.isError,JSON.stringify(r));const receipt=r.structuredContent.example,data=Buffer.from(r.content.find(c=>c.type==="image").data,"base64");assert.equal(receipt.sha256,createHash("sha256").update(data).digest("hex"));await writeFile(out+"/"+id+".png",data);rows.push({id,...receipt});
  }
  assert.deepEqual(docs[0],docs[1]);assert.equal(rows[0].sha256,rows[1].sha256);
- const report={version:"0.30.7",scope:"P1 developer fixture: compositional frame equivalence, not aesthetic acceptance",rows};await writeFile(out+"/report.json",JSON.stringify(report,null,2));console.log(JSON.stringify(report));
+ const report={version:"0.32.8",scope:"P1 developer fixture: compositional frame equivalence, not aesthetic acceptance",rows};await writeFile(out+"/report.json",JSON.stringify(report,null,2));console.log(JSON.stringify(report));
 }finally{await c.close();await s.close();}

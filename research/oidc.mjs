@@ -1,5 +1,5 @@
 // Only the exact production Vercel project is trusted. No account-wide or long-lived credential.
-const owner="tubbans-projects-c58b36e6",project="world2-visual",projectId="prj_jnO8yCdAXidbhEApyjn7DidqJI4x",ownerId="team_QN3H1ExnSFCPFiJPh0qLyUJ0";
+const owner="tubbans-projects-c58b36e6",project="help-me-understand",projectId="prj_jnO8yCdAXidbhEApyjn7DidqJI4x",ownerId="team_QN3H1ExnSFCPFiJPh0qLyUJ0";
 export const issuers=["https://oidc.vercel.com/"+owner,"https://oidc.vercel.com"];
 const dec=s=>Uint8Array.from(atob(s.replace(/-/g,"+").replace(/_/g,"/").padEnd(Math.ceil(s.length/4)*4,"=")),x=>x.charCodeAt(0));
 const json=s=>JSON.parse(new TextDecoder().decode(dec(s)));
@@ -10,7 +10,7 @@ export async function keys(issuer,force=false){
  // The relay is part of the exact trusted production project, returns only public official keys.
  // The direct official endpoint is a secondary route. Fail closed if both fail.
  const scope=issuer.endsWith("/"+owner)?"team":"global";
- const routes=[["official",issuer+"/.well-known/jwks"],["relay","https://visual.world2.co/api/jwks?scope="+scope]];
+ const routes=[["official",issuer+"/.well-known/jwks"],["relay","https://help-me-understand.world2.co/api/jwks?scope="+scope]];
  for(const [source,url] of routes){
  try{
  const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),1500);
@@ -27,14 +27,15 @@ export async function keys(issuer,force=false){
  }
  throw Error("jwks_unavailable");
 }
-export async function authorize(req,{now=Math.floor(Date.now()/1000),getKeys=keys,onReject=()=>{}}={}){
+export async function authorize(req,{now=Math.floor(Date.now()/1000),getKeys=keys,onReject=()=>{},legacySubjectDuringCutover=false}={}){
  const reject=reason=>{onReject(reason);return false};
  let stage="parse";try{const a=req.headers.get("authorization")??"";if(a.length>8192||!a.startsWith("Bearer "))return reject("header");
  const t=a.slice(7).split(".");if(t.length!==3)return reject("format");const h=json(t[0]),c=json(t[1]);
  if(h.alg!=="RS256"||typeof h.kid!=="string"||h.kid.length>200)return reject("algorithm");
  if(!issuers.includes(c.iss))return reject("issuer");
  if(c.aud!=="https://vercel.com/"+owner)return reject("audience");
- if(c.sub!=="owner:"+owner+":project:"+project+":environment:production")return reject("subject");
+ const subject="owner:"+owner+":project:"+project+":environment:production",legacy="owner:"+owner+":project:world2-visual:environment:production";
+ if(c.sub!==subject&&!(legacySubjectDuringCutover===true&&c.sub===legacy))return reject("subject");
  if(c.project_id!==projectId)return reject("project_id");
  if(c.owner_id!==ownerId)return reject("owner_id");
  if(c.environment!=="production")return reject("environment");

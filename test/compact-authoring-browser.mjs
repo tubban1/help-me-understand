@@ -19,20 +19,20 @@ const child=spawn(process.execPath,["scripts/dev.mjs"],{env:{...process.env,VISU
 try{
  await new Promise((ok,fail)=>{const t=setTimeout(()=>fail(Error("startup")),10000);child.stdout.on("data",b=>{if(String(b).includes("4182")){clearTimeout(t);ok()}});child.once("exit",fail)});
  const rpc=async(method,params={})=>{const j=await(await fetch("http://127.0.0.1:4182/mcp",{method:"POST",headers:{"content-type":"application/json",accept:"application/json, text/event-stream"},body:JSON.stringify({jsonrpc:"2.0",id:1,method,params})})).json();assert.ok(j.result&&!j.result.isError,JSON.stringify(j).slice(0,800));return j.result};
- assert.equal((await rpc("initialize",{protocolVersion:"2025-11-25",capabilities:{},clientInfo:{name:"compact-check",version:"1"}})).serverInfo.version,"0.30.7");
- assert.equal((await rpc("tools/list")).tools.length,4);
+ assert.equal((await rpc("initialize",{protocolVersion:"2025-11-25",capabilities:{},clientInfo:{name:"compact-check",version:"1"}})).serverInfo.version,"0.32.8");
+ assert.deepEqual((await rpc("tools/list")).tools.map(t=>t.name).sort(),["create_brief","create_explorer","create_story","explain","get_visual_guide"]);
  const rows=[];
  for(const [id,board] of [["compact",artboard],["explicit",explicit]]){
   const draft={mode:"brief",artboard:board};
   const call=(section)=>rpc("tools/call",{name:"get_visual_guide",arguments:{topic:"creative",section,draft}});
   assert.equal((await call("preflight")).structuredContent.example.ok,true);
-  const created=await rpc("tools/call",{name:"create_brief",arguments:{artboard:board}});assert.equal(created._meta["world2/rendererVersion"],"0.30.7");
+  const created=await rpc("tools/call",{name:"create_brief",arguments:{artboard:board}});assert.equal(created._meta["world2/rendererVersion"],"0.32.8");
   const p=await call("preview"),r=p.structuredContent.example,b=Buffer.from(p.content.find(c=>c.type==="image").data,"base64");
   assert.equal(r.status,"frame-rendered");assert.equal(r.sha256,createHash("sha256").update(b).digest("hex"));
   await writeFile(out+"/"+id+".png",b);await writeFile(out+"/"+id+".json",JSON.stringify(board,null,2));
   rows.push({id,inputBytes:Buffer.byteLength(JSON.stringify(board)),...r});
  }
  assert.equal(rows[0].sha256,rows[1].sha256,"Rendered PNGs must be pixel-identical");
- const report={version:"0.30.7",scope:"Developer-authored equivalence fixture; not independent creative quality evidence",rows,reduction:1-rows[0].inputBytes/rows[1].inputBytes};
+ const report={version:"0.32.8",scope:"Developer-authored equivalence fixture; not independent creative quality evidence",rows,reduction:1-rows[0].inputBytes/rows[1].inputBytes};
  await writeFile(out+"/report.json",JSON.stringify(report,null,2));console.log(JSON.stringify(report));
 }finally{child.kill();}

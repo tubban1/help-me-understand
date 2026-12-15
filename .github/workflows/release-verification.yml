@@ -1,0 +1,53 @@
+name: Integrated release verification
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: hmi-full-gate-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  full:
+    name: Full browser gate shard ${{ matrix.shard }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22.23.3'
+      - run: npm ci --no-audit --no-fund
+      - name: Install locked cross-browser test engines
+        if: matrix.shard != 1
+        run: npx --no-install playwright-core install --with-deps firefox webkit
+      - name: Provision software OpenGL for Firefox WebGL
+        if: matrix.shard == 0
+        run: sudo apt-get install -y --no-install-recommends xvfb xauth libgl1-mesa-dri libegl-mesa0 libglx-mesa0 mesa-utils
+      - name: Run every registered test in isolated shard
+        run: |
+          export CHROME_PATH="$(command -v google-chrome)"
+          sudo mkdir -p '/Applications/Google Chrome.app/Contents/MacOS'
+          sudo ln -sf "$CHROME_PATH" '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
+          export VIS_GATE_OUT=/tmp/hmi-release-gate VIS_GATE_SHARD_COUNT=4 VIS_GATE_SHARD_INDEX=${{ matrix.shard }}
+          if [ "${{ matrix.shard }}" = 0 ]; then
+            export VIS_FIREFOX_XVFB=1
+            xvfb-run -a -s '-screen 0 1600x1200x24 +extension GLX' bash -c 'LIBGL_ALWAYS_SOFTWARE=1 glxinfo -B && npm run gate:full'
+          else
+            npm run gate:full
+          fi
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: integrated-release-evidence-${{ matrix.shard }}
+          path: /tmp/hmi-release-gate
+          retention-days: 30

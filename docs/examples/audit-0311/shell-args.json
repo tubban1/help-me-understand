@@ -1,0 +1,555 @@
+{
+  "artboard": {
+    "title": "The Sea Remembers",
+    "summary": "An imagined nacre shell holds a luminous ocean current in its layered interior.",
+    "canvas": {
+      "width": 900,
+      "height": 1100
+    },
+    "art": {
+      "paper": "#101C27",
+      "ink": "#F4E8D0",
+      "font": "serif",
+      "texture": "grain",
+      "textureStrength": 0.025,
+      "stroke": 1.5,
+      "roughness": 0.42,
+      "bowing": 0.18,
+      "wash": 0.16,
+      "seed": 311
+    },
+    "marks": [
+      {
+        "id": "title",
+        "kind": "text",
+        "box": [
+          100,
+          70,
+          700,
+          64
+        ],
+        "text": "The Sea Remembers",
+        "size": 38,
+        "align": "center",
+        "color": "#F4E8D0"
+      },
+      {
+        "id": "shell",
+        "kind": "sceneGroup",
+        "box": [
+          150,
+          170,
+          600,
+          740
+        ],
+        "label": "Pearled shell with an inward tide",
+        "parts": [
+          {
+            "id": "silhouette",
+            "kind": "vector",
+            "role": "object",
+            "box": [
+              0,
+              0,
+              100,
+              100
+            ],
+            "path": [
+              [
+                "M",
+                [
+                  8,
+                  72
+                ]
+              ],
+              [
+                "C",
+                [
+                  4,
+                  47
+                ],
+                [
+                  20,
+                  17
+                ],
+                [
+                  48,
+                  7
+                ]
+              ],
+              [
+                "C",
+                [
+                  76,
+                  0
+                ],
+                [
+                  96,
+                  17
+                ],
+                [
+                  97,
+                  43
+                ]
+              ],
+              [
+                "C",
+                [
+                  99,
+                  67
+                ],
+                [
+                  81,
+                  91
+                ],
+                [
+                  56,
+                  96
+                ]
+              ],
+              [
+                "C",
+                [
+                  31,
+                  100
+                ],
+                [
+                  13,
+                  90
+                ],
+                [
+                  8,
+                  72
+                ]
+              ],
+              [
+                "Z"
+              ]
+            ],
+            "gradient": {
+              "colors": [
+                "#F2D9B0",
+                "#AF8D79",
+                "#526D78"
+              ],
+              "angle": 30
+            }
+          },
+          {
+            "id": "inner",
+            "kind": "vector",
+            "role": "object",
+            "box": [
+              12,
+              11,
+              77,
+              77
+            ],
+            "path": [
+              [
+                "M",
+                [
+                  8,
+                  72
+                ]
+              ],
+              [
+                "C",
+                [
+                  4,
+                  47
+                ],
+                [
+                  20,
+                  17
+                ],
+                [
+                  48,
+                  7
+                ]
+              ],
+              [
+                "C",
+                [
+                  76,
+                  0
+                ],
+                [
+                  96,
+                  17
+                ],
+                [
+                  97,
+                  43
+                ]
+              ],
+              [
+                "C",
+                [
+                  99,
+                  67
+                ],
+                [
+                  81,
+                  91
+                ],
+                [
+                  56,
+                  96
+                ]
+              ],
+              [
+                "C",
+                [
+                  31,
+                  100
+                ],
+                [
+                  13,
+                  90
+                ],
+                [
+                  8,
+                  72
+                ]
+              ],
+              [
+                "Z"
+              ]
+            ],
+            "gradient": {
+              "colors": [
+                "#B4D0C5",
+                "#E8D9B8",
+                "#8DAEB1"
+              ],
+              "angle": 35
+            },
+            "clipTo": "silhouette"
+          },
+          {
+            "id": "tide",
+            "kind": "vector",
+            "role": "object",
+            "box": [
+              15,
+              20,
+              73,
+              65
+            ],
+            "path": [
+              [
+                "M",
+                [
+                  8,
+                  73
+                ]
+              ],
+              [
+                "C",
+                [
+                  25,
+                  62
+                ],
+                [
+                  22,
+                  44
+                ],
+                [
+                  44,
+                  40
+                ]
+              ],
+              [
+                "C",
+                [
+                  69,
+                  35
+                ],
+                [
+                  53,
+                  15
+                ],
+                [
+                  80,
+                  7
+                ]
+              ],
+              [
+                "C",
+                [
+                  93,
+                  2
+                ],
+                [
+                  98,
+                  12
+                ],
+                [
+                  100,
+                  21
+                ]
+              ],
+              [
+                "C",
+                [
+                  77,
+                  27
+                ],
+                [
+                  94,
+                  48
+                ],
+                [
+                  67,
+                  56
+                ]
+              ],
+              [
+                "C",
+                [
+                  48,
+                  62
+                ],
+                [
+                  52,
+                  76
+                ],
+                [
+                  25,
+                  88
+                ]
+              ],
+              [
+                "C",
+                [
+                  14,
+                  93
+                ],
+                [
+                  7,
+                  84
+                ],
+                [
+                  8,
+                  73
+                ]
+              ],
+              [
+                "Z"
+              ]
+            ],
+            "gradient": {
+              "colors": [
+                "#24576A",
+                "#61B9B0",
+                "#E6D6A7"
+              ],
+              "angle": 15
+            },
+            "clipTo": "silhouette"
+          },
+          {
+            "id": "glint",
+            "kind": "vector",
+            "role": "object",
+            "box": [
+              19,
+              27,
+              65,
+              51
+            ],
+            "path": [
+              [
+                "M",
+                [
+                  10,
+                  73
+                ]
+              ],
+              [
+                "C",
+                [
+                  30,
+                  60
+                ],
+                [
+                  28,
+                  44
+                ],
+                [
+                  49,
+                  39
+                ]
+              ],
+              [
+                "C",
+                [
+                  72,
+                  33
+                ],
+                [
+                  60,
+                  18
+                ],
+                [
+                  84,
+                  9
+                ]
+              ]
+            ],
+            "stroke": "#EAF0D6",
+            "strokeWidth": 2.2,
+            "opacity": 0.82,
+            "clipTo": "silhouette"
+          },
+          {
+            "id": "growth-a",
+            "kind": "vector",
+            "role": "object",
+            "box": [
+              8,
+              8,
+              82,
+              83
+            ],
+            "path": [
+              [
+                "M",
+                [
+                  11,
+                  79
+                ]
+              ],
+              [
+                "C",
+                [
+                  5,
+                  55
+                ],
+                [
+                  22,
+                  22
+                ],
+                [
+                  48,
+                  10
+                ]
+              ]
+            ],
+            "stroke": "#F5E2C3",
+            "strokeWidth": 1.5,
+            "opacity": 0.55,
+            "clipTo": "silhouette"
+          },
+          {
+            "id": "growth-b",
+            "kind": "vector",
+            "role": "object",
+            "box": [
+              11,
+              10,
+              78,
+              79
+            ],
+            "path": [
+              [
+                "M",
+                [
+                  13,
+                  81
+                ]
+              ],
+              [
+                "C",
+                [
+                  9,
+                  57
+                ],
+                [
+                  27,
+                  28
+                ],
+                [
+                  53,
+                  13
+                ]
+              ]
+            ],
+            "stroke": "#8A797B",
+            "strokeWidth": 1.1,
+            "opacity": 0.6,
+            "clipTo": "silhouette"
+          },
+          {
+            "id": "growth-c",
+            "kind": "vector",
+            "role": "object",
+            "box": [
+              14,
+              12,
+              73,
+              75
+            ],
+            "path": [
+              [
+                "M",
+                [
+                  15,
+                  83
+                ]
+              ],
+              [
+                "C",
+                [
+                  14,
+                  59
+                ],
+                [
+                  32,
+                  33
+                ],
+                [
+                  58,
+                  16
+                ]
+              ]
+            ],
+            "stroke": "#F5E2C3",
+            "strokeWidth": 1.2,
+            "opacity": 0.48,
+            "clipTo": "silhouette"
+          },
+          {
+            "id": "foam",
+            "kind": "ellipse",
+            "role": "object",
+            "box": [
+              58,
+              30,
+              8,
+              3
+            ],
+            "color": "#F4E8D0",
+            "opacity": 0.9,
+            "clipTo": "silhouette"
+          }
+        ]
+      },
+      {
+        "id": "caption",
+        "kind": "text",
+        "box": [
+          180,
+          930,
+          540,
+          34
+        ],
+        "text": "A tide held in the listening chambers of a shell",
+        "size": 17,
+        "align": "center",
+        "color": "#C6C9B9"
+      }
+    ]
+  }
+}

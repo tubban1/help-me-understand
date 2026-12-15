@@ -1,6 +1,6 @@
 {
-  "name": "world2-visual",
-  "version": "0.30.7",
+  "name": "help-me-understand",
+  "version": "0.32.8",
   "private": true,
   "type": "module",
   "engines": {
@@ -9,7 +9,9 @@
   "scripts": {
     "build": "node scripts/build.mjs",
     "test": "node --test test/*.test.mjs",
-    "dev": "node scripts/dev.mjs"
+    "dev": "node scripts/dev.mjs",
+    "gate": "node scripts/acceptance-gate.mjs",
+    "gate:full": "node scripts/acceptance-gate.mjs --all-browser"
   },
   "dependencies": {
     "@mathjax/mathjax-tex-font": "4.1.3",

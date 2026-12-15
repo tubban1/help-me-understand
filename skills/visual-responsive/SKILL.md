@@ -1,6 +1,6 @@
 ---
 name: visual-responsive
-description: Adapt a World2 Visual composition to a narrow or wide viewport while preserving facts, readable labels and meaningful interaction. Use when mobile, portrait, embed or other medium adaptation matters.
+description: Adapt a Help Me Understand composition to a narrow or wide viewport while preserving facts, readable labels and meaningful interaction. Use when mobile, portrait, embed or other medium adaptation matters.
 ---
 
 # Compose for the medium

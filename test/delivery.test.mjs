@@ -9,3 +9,12 @@ test("portable work reuses validated canonical document without UI or storage",(
  assert.throws(()=>normalizeRender({work:w,format:"png",time:1}));
  assert.throws(()=>normalizeRender({work:w,format:"json",values:{r:10}}));
 });
+
+import {compositionDemo} from "../lib/composition.mjs";
+import {timelineFixture} from "./fixtures/timeline.mjs";
+test("stepped exports select exact zero-based step; reject mixed and invalid modes",()=>{
+ const w=portableFromPresentation(prepare("story",{document:compositionDemo,story:{voice:"silent"}}));
+ assert.equal(normalizeRender({work:w,format:"png",step:2}).step,2);
+ for(const r of [{step:3},{step:0,time:0},{step:-1},{step:0,format:"json"}])assert.throws(()=>normalizeRender({work:w,format:"png",...r}));
+ const t=portableFromPresentation(prepare("story",timelineFixture));assert.equal(normalizeRender({work:t,format:"png",step:0}).step,0);
+});

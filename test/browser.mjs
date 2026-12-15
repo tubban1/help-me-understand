@@ -24,12 +24,18 @@ try {
  assert.equal(await p.locator(".block-story .scene-node").count(),2);
  await p.locator(".block-story button").filter({hasText:"Show all"}).click();assert.equal(await p.locator(".block-story .scene-node").count(),3);
  await p.locator(".block-board button").filter({hasText:"Reset layout"}).click();
- await p.getByRole("button",{name:"Clean",exact:true}).click();
- assert.equal(await p.locator("#app").getAttribute("data-style"),"clean");
+ // c0ec1fd removed the global theme picker in favor of independently authored art.
+ // Test the supported demo navigation, authored design and restoration of all engines.
+ await p.getByRole("navigation",{name:"Demo modes"}).getByRole("button",{name:"Brief",exact:true}).click();
+ assert.equal(await p.locator("#app").getAttribute("data-theme"),"authored");
+ assert.equal(await p.locator("#app").getAttribute("data-style"),null);
+ assert.ok(await p.locator("svg").count(),"authored brief must draw artwork");
+ await p.goto(base+"/?gallery=engines",{waitUntil:"networkidle"});
+ assert.equal(await p.locator("#app").getAttribute("data-theme"),null);
+ assert.equal(await p.locator("#app").getAttribute("data-style"),"sketch");
  await p.waitForFunction(()=>document.querySelectorAll(".engine-mount canvas").length>=4,null,{timeout:15000});
- await p.getByRole("button",{name:"Sketch",exact:true}).click();
- await p.waitForFunction(()=>document.querySelectorAll(".engine-mount canvas").length>=4,null,{timeout:15000});
+ for(const type of ["series","units","board","space"]){assert.ok(await p.locator(".block-"+type+" canvas").count());assert.equal(await p.locator(".block-"+type+" .engine-status").count(),0)}
  await p.screenshot({path:process.env.VISUAL_SCREENSHOT||"/tmp/world2-visual-v020.png",fullPage:true});
  const mobile=await browser.newPage({viewport:{width:390,height:844},reducedMotion:"reduce"});mobile.on("pageerror",e=>errors.push(e.message));await mobile.goto(base+"/?gallery=engines",{waitUntil:"networkidle"});await mobile.waitForFunction(()=>document.querySelectorAll(".engine-mount canvas").length>=4,null,{timeout:15000});assert.ok(await mobile.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+2),"mobile horizontal overflow");await mobile.screenshot({path:"/tmp/world2-visual-v020-mobile.png",fullPage:true});
- assert.deepEqual(errors,[]);console.log("PASS all renderers, graph selection, story steps, board reset, style changes, mobile layout");
+ assert.deepEqual(errors,[]);console.log("PASS all renderers, graph selection, story steps, board reset, authored demo navigation, mobile layout");
 } finally {if(browser)await browser.close();if(child)child.kill();}

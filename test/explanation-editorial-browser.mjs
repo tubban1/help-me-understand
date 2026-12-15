@@ -1,0 +1,42 @@
+import {spawn} from "node:child_process";
+import {readFile,mkdir,writeFile} from "node:fs/promises";
+import {join} from "node:path";
+import {createHash} from "node:crypto";
+import assert from "node:assert/strict";
+import {chromium} from "playwright-core";
+import {authoredStory} from "./fixtures/explanation-art.mjs";
+const out=process.env.VIS_OUT||"/tmp/w2v-editorial",base="http://127.0.0.1:4182";
+await mkdir(out,{recursive:true});
+const child=spawn(process.execPath,["scripts/dev.mjs"],{env:{...process.env,VISUAL_ENABLE_LOCAL_RENDER:"1",VISUAL_ENABLE_RENDER_WORK:"0"},stdio:["ignore","pipe","inherit"]});
+let browser;
+const report=[];
+try{
+ await new Promise((ok,bad)=>{const t=setTimeout(()=>bad(Error("startup")),10000);child.stdout.on("data",b=>{if(String(b).includes("4182")){clearTimeout(t);ok()}});child.once("exit",bad)});
+ const rpc=async(name,args)=>{const j=await(await fetch(base+"/mcp",{method:"POST",headers:{"content-type":"application/json",accept:"application/json, text/event-stream"},body:JSON.stringify({jsonrpc:"2.0",id:1,method:"tools/call",params:{name,arguments:args}})})).json();assert.ok(j.result&&!j.result.isError,JSON.stringify(j).slice(0,1800));return j.result;};
+ browser=await chromium.launch({executablePath:process.env.CHROME_PATH,headless:true});
+ const page=await browser.newPage({viewport:{width:1120,height:1300},reducedMotion:"reduce"});
+ const errors=[];page.on("pageerror",e=>errors.push(e.message));
+ const old=JSON.parse(await readFile("docs/examples/quick-0324/final-natural/AB02/args.json","utf8"));
+ const brief=await rpc("explain",old);
+ await page.goto(base);await page.evaluate(r=>window.dispatchEvent(new CustomEvent("openai:set_globals",{detail:{globals:{toolOutput:r}}})),brief);
+ await page.locator("[data-chart-row-bar]").first().waitFor();
+ const boxes=await page.evaluate(()=>{const b=e=>{const q=e.getBoundingClientRect();return {left:q.left,right:q.right,top:q.top,bottom:q.bottom}};return [...document.querySelectorAll("[data-chart-row-bar]")].map(e=>{const k=e.getAttribute("data-chart-row-bar");return {bar:b(e),label:b(document.querySelector('[data-chart-row-label="'+k+'"]')),value:b(document.querySelector('[data-chart-row-value="'+k+'"]'))};});});
+ assert.equal(boxes.length,2);assert.ok(boxes.every(x=>x.label.right<=x.value.left+1&&Math.max(x.label.bottom,x.value.bottom)<x.bar.top+1));
+ assert.equal(await page.locator("[data-text-truncated=true]").count(),0);
+ const preview=async(raw,mode,name,frame)=>{
+  const r=await rpc("get_visual_guide",{topic:"creative",section:"preview",draft:{mode,explain:raw,...(frame?{frame}:{})}});
+  const receipt=r.structuredContent.example,im=r.content.find(c=>c.type==="image");assert.ok(im);const bytes=Buffer.from(im.data,"base64");
+  assert.equal(receipt.sha256,createHash("sha256").update(bytes).digest("hex"));assert.ok(receipt.workSha256&&receipt.width<=960&&receipt.height<=960&&im.data.length<=440000);
+  await writeFile(join(out,name+".png"),bytes);report.push({name,...receipt});return receipt;
+ };
+ await preview(old,"brief","wetland");
+ const raw=structuredClone(authoredStory);raw.illustrations[0].callouts=[{part:"rain",quote:"Rain",box:[1,4,20,12]},{part:"earth",quote:"soil",box:[76,64,20,12]}];raw.illustrations.splice(1,1);
+ const story=await rpc("explain",raw);const p=story.structuredContent.presentation;assert.equal(p.visualReport.art.callouts,2);
+ await page.evaluate(r=>window.dispatchEvent(new CustomEvent("openai:set_globals",{detail:{globals:{toolOutput:r}}})),story);
+ await page.locator('[data-element="beat_art_0_label_0"]').waitFor();assert.equal(await page.locator('[data-element="beat_art_0_label_0"]').getAttribute("data-visible"),"1");
+ const r0=await preview(raw,"story","rain-labeled",{step:0}),r1=await preview(raw,"story","rain-text-step",{step:1});
+ assert.equal(r0.workSha256,r1.workSha256);assert.notEqual(r0.sha256,r1.sha256);
+ assert.deepEqual(errors,[]);
+ await writeFile(join(out,"report.json"),JSON.stringify({scope:"Real MCP preview + browser label bounds; fixture, not aesthetic proof",boxes,report},null,2));
+ console.log("PASS real chart label/bar separation; three PNG previews, same model hash across Story frames; actual callout and missing-art behavior");
+}finally{await browser?.close();child.kill();}
